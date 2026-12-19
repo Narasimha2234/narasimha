@@ -2,16 +2,16 @@ import { Container } from '@/components/primitives/Container';
 
 /** The footer continues the final orange surface of the Contact section. */
 const Footer = () => (
-  <footer className="bg-ember pb-8 pt-4 text-ink">
+  <footer className="bg-ember pb-6 pt-2 text-ink">
     <Container>
       <p
         aria-hidden="true"
-        className="select-none whitespace-nowrap font-semibold leading-[0.9] tracking-[-0.05em] text-ember [-webkit-text-stroke:2.5px_hsl(var(--cream))] [paint-order:stroke_fill]"
-        style={{ fontSize: 'clamp(2rem, 10.6vw, 15rem)' }}
+        className="select-none whitespace-nowrap font-semibold leading-[0.9] tracking-[-0.05em] text-ember [-webkit-text-stroke:2px_hsl(var(--cream))] [paint-order:stroke_fill]"
+        style={{ fontSize: 'clamp(1.75rem, 7.4vw, 8.5rem)' }}
       >
         Narasimha Odugu
       </p>
-      <div className="mt-8 flex flex-col gap-4 text-small sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-5 flex flex-col gap-4 text-small sm:flex-row sm:items-center sm:justify-between">
         <p>
           <span className="sr-only">Narasimha Odugu. </span>© {new Date().getFullYear()} Narasimha Odugu
         </p>

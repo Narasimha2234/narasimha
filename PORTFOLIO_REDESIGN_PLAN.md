@@ -205,6 +205,7 @@ All contact content is visible in the charcoal theme on arrival (label THE NEXT 
 - One real form only. The orange layer is an `aria-hidden`, `inert`, `pointer-events-none` visual copy of the same component, driven by the same state (values, focus caret, submitting), laid out identically (checked: zero offset across 18 elements, identical field and button sizes).
 - Orange theme: cream headline, charcoal period, cream arrow and divider, transparent fields with charcoal underlines, charcoal button with cream text, charcoal small text for contrast.
 - Footer continues the orange with an oversized outlined name; sized by viewport width so it never overflows on phones.
+- Compact pass (user feedback: too big): headline capped at 5.5rem, arrow 5rem, tighter section padding and gaps, 3-row message box, smaller footer name; the whole contact block now fits one desktop screen. Inputs are `display:block` so the real and orange layers stay pixel-aligned.
 - Reduced motion: static orange contact theme with the real content, no overlay.
 - Verified in browser: desktop mid-crossing, finished, footer; typing while the curve crosses the form kept focus and value and mirrored in the copy; 820 tablet; 375 phone (no horizontal overflow after fixing the footer name). Not tested: reduced motion, actual submission to Formspree.
 

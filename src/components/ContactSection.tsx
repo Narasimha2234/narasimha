@@ -77,10 +77,10 @@ const palette = {
   },
 } as const;
 
-const fieldBase = 'w-full border-0 border-b bg-transparent px-0 py-3 text-lead transition-colors duration-ui';
+const fieldBase = 'block w-full border-0 border-b bg-transparent px-0 py-2 text-base transition-colors duration-ui';
 const focusLine =
   'pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-ember transition-transform duration-reveal ease-expo motion-reduce:transition-none';
-const labelCls = 'mb-1 block text-small';
+const labelCls = 'mb-0.5 block text-small';
 
 type FormModel = {
   data: { name: string; email: string; subject: string; message: string };
@@ -132,7 +132,7 @@ const Field = ({
         {ghost ? (
           <div
             className={cn(cls, 'overflow-hidden whitespace-pre-wrap break-words')}
-            style={multiline ? { height: 'calc(7.5em + 1.5rem + 1px)' } : undefined}
+            style={multiline ? { height: 'calc(4.5em + 1rem + 1px)' } : undefined}
           >
             {value || '\u200b'}
             {model.focused === id && <Caret />}
@@ -146,7 +146,7 @@ const Field = ({
             onFocus={() => onFocus(id)}
             onBlur={onBlur}
             required
-            rows={5}
+            rows={3}
             className={cn(cls, 'peer placeholder:text-cream-muted focus:outline-none focus:ring-0')}
           />
         ) : (
@@ -208,30 +208,30 @@ const ContactContent = ({
 
   return (
     <Container className="relative">
-      <p className={cn('mb-6 text-small tracking-[0.18em]', t.label)}>THE NEXT CHAPTER</p>
+      <p className={cn('mb-4 text-small tracking-[0.18em]', t.label)}>THE NEXT CHAPTER</p>
       <div className="flex items-end justify-between gap-6">
         <h2
           id={ghost ? undefined : 'contact-title'}
-          className={cn('text-[clamp(3.5rem,2rem+9vw,10rem)] font-semibold leading-[0.92] tracking-[-0.05em]', t.h2)}
+          className={cn('text-[clamp(2.75rem,1.75rem+4.6vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.05em]', t.h2)}
         >
           Let's talk<span className={t.period}>.</span>
         </h2>
         <ArrowUpRight
           aria-hidden="true"
           strokeWidth={0.9}
-          className={cn('mb-[0.4rem] hidden shrink-0 sm:block', t.arrow)}
-          style={{ width: 'clamp(4.5rem, 2rem + 9vw, 11rem)', height: 'clamp(4.5rem, 2rem + 9vw, 11rem)' }}
+          className={cn('mb-1 hidden shrink-0 sm:block', t.arrow)}
+          style={{ width: 'clamp(2.75rem, 1.5rem + 4vw, 5rem)', height: 'clamp(2.75rem, 1.5rem + 4vw, 5rem)' }}
         />
       </div>
-      <div aria-hidden="true" className={cn('mb-[clamp(3rem,2rem+5vw,7rem)] mt-[clamp(2rem,1.5rem+2vw,3.5rem)] h-px w-full', t.divider)} />
+      <div aria-hidden="true" className={cn('mb-[clamp(2rem,1.5rem+2.5vw,3.25rem)] mt-[clamp(1.25rem,1rem+1.5vw,2rem)] h-px w-full', t.divider)} />
 
-      <div className="grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-16 md:grid-cols-12">
+      <div className="grid gap-x-[clamp(2rem,6vw,7rem)] gap-y-10 md:grid-cols-12">
         <div className="md:col-span-5">
           <p className={cn('max-w-measure text-lead', t.body)}>
             Have a project in mind or want to discuss an opportunity? I'd love to hear from you.
           </p>
 
-          <dl className="mt-12 space-y-6">
+          <dl className="mt-8 space-y-4">
             {contactInfo.map((c) => (
               <div key={c.label}>
                 <dt className={cn('text-small', t.muted)}>{c.label}</dt>
@@ -240,7 +240,7 @@ const ContactContent = ({
             ))}
           </dl>
 
-          <ul className="mt-10 flex flex-wrap gap-x-8">
+          <ul className="mt-6 flex flex-wrap gap-x-6">
             {socialLinks.map((s) => (
               <li key={s.label}>
                 {ghost ? (
@@ -262,25 +262,25 @@ const ContactContent = ({
               </li>
             ))}
           </ul>
-          <p className={cn('mt-10 text-small', t.muted)}>Open to new opportunities and freelance projects.</p>
+          <p className={cn('mt-5 text-small', t.muted)}>Open to new opportunities and freelance projects.</p>
         </div>
 
         <div className="md:col-span-6 md:col-start-7">
           {ghost ? (
-            <div className="space-y-8">
-              <div className="grid gap-8 sm:grid-cols-2">
+            <div className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
                 {F({ id: 'name', label: 'Full name', errorPrefix: 'Name' })}
                 {F({ id: 'email', label: 'Email address', errorPrefix: 'Email' })}
               </div>
               {F({ id: 'subject', label: 'Subject' })}
               {F({ id: 'message', label: 'Message', multiline: true, errorPrefix: 'Message' })}
-              <div className={cn(buttonVariants({ size: 'lg' }), 'gap-3 bg-ink text-cream', model.submitting && 'opacity-50')}>
+              <div className={cn(buttonVariants({ size: 'default' }), 'gap-3 bg-ink text-cream', model.submitting && 'opacity-50')}>
                 {model.submitting ? 'Sending…' : (<>Send message <Send aria-hidden="true" className="h-4 w-4" /></>)}
               </div>
             </div>
           ) : (
-            <form onSubmit={handlers.onSubmit} className="space-y-8">
-              <div className="grid gap-8 sm:grid-cols-2">
+            <form onSubmit={handlers.onSubmit} className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
                 {F({ id: 'name', label: 'Full name', autoComplete: 'name', errorPrefix: 'Name' })}
                 {F({ id: 'email', label: 'Email address', type: 'email', autoComplete: 'email', errorPrefix: 'Email' })}
               </div>
@@ -288,7 +288,7 @@ const ContactContent = ({
               {F({ id: 'message', label: 'Message', multiline: true, errorPrefix: 'Message' })}
               <Button
                 type="submit"
-                size="lg"
+                size="default"
                 disabled={model.submitting}
                 className={cn('gap-3', theme === 'orange' && 'bg-ink text-cream hover:bg-ink/85 focus-visible:ring-ink focus-visible:ring-offset-ember')}
               >
@@ -371,21 +371,21 @@ const ContactSection = () => {
   // Reduced motion: the finished orange theme, as the real content, with no overlay.
   if (!safe) {
     return (
-      <section id="contact" aria-labelledby="contact-title" className="section-y relative overflow-hidden bg-ember">
+      <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-ember py-[clamp(3.5rem,2.5rem+4vw,6rem)]">
         <ContactContent theme="orange" ghost={false} model={model} handlers={handlers} />
       </section>
     );
   }
 
   return (
-    <section ref={secRef} id="contact" aria-labelledby="contact-title" className="section-y relative overflow-hidden border-t border-line">
+    <section ref={secRef} id="contact" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-line py-[clamp(3.5rem,2.5rem+4vw,6rem)]">
       <ContactContent theme="dark" ghost={false} model={model} handlers={handlers} />
 
       {/* The eclipse: same layout, orange theme, clipped by the curve. It never takes input. */}
       <motion.div
         aria-hidden="true"
         {...({ inert: '' } as object)}
-        className="section-y pointer-events-none absolute inset-0 select-none bg-ember"
+        className="py-[clamp(3.5rem,2.5rem+4vw,6rem)] pointer-events-none absolute inset-0 select-none bg-ember"
         style={{ clipPath }}
       >
         <ContactContent theme="orange" ghost model={model} handlers={handlers} />
