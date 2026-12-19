@@ -153,6 +153,12 @@ Text and layout unchanged. All motion is scroll-linked (framer-motion `useScroll
 Photo and biography removed. Typographic section: "ABOUT ME" label, headline "I care about how things work." (orange full stop), a five-curve SVG on the left (centre line orange at 2px, four neutral lines at 1.25px) with the two-sentence description on the right, a hairline divider, and three principles in columns (stacked on phones). No cards, glow or photos.
 One scroll-linked timeline (`useScroll` on the section; reverse-safe): label and masked headline, then the orange line draws left to right with the neutrals following, description, divider draws, principles stagger in. Same easing and stroke weights as the Expertise drawings. Reduced motion shows the finished static composition.
 
+### Reveal fix: triggered, not scrubbed
+The scroll-scrubbed headline and line animations were hard to perceive (they only moved while scrolling and finished almost at once). Titles and About now use **scroll-triggered, time-based reveals** that play at a steady pace once the element enters view, at any scroll speed:
+- Expertise and About headlines: words rise one by one from under a mask (`MaskedWords`; full sentence kept for screen readers). About's full stop fades in last.
+- About: orange line draws first (about 1.9s), the four neutral lines follow in sequence, description fades up, divider draws, principles stagger in.
+- Expertise drawings stay scroll-scrubbed with the Eclipse. Reduced motion renders everything in its final state.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.

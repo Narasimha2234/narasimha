@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
+import { MaskedWords } from '@/components/primitives/MaskedWords';
 import { ViewportNarrow, ViewportWide } from '@/components/illustrations/Viewport';
 import { lighting, useMotionSafe, useScrub } from '@/lib/motion';
 
@@ -115,7 +116,7 @@ const ExpertiseSection = () => {
       >
         <Container>
           <h2 id="expertise-title" className="max-w-[18ch] text-h1">
-            For the phone in your hand and the browser in front of you.
+            <MaskedWords text="For the phone in your hand and the browser in front of you." gap={0.045} />
           </h2>
 
           <div className="mt-[clamp(4rem,3rem+6vw,9rem)] grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-20 md:grid-cols-12">
