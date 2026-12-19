@@ -1,19 +1,17 @@
 import { Container } from '@/components/primitives/Container';
 
-/** The footer continues the final orange surface of the Contact section. */
 const Footer = () => (
-  <footer className="bg-ember pb-6 pt-2 text-ink">
-    <Container>
+  <footer className="border-t border-line py-6">
+    <Container className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p
         aria-hidden="true"
-        className="select-none whitespace-nowrap font-semibold leading-[0.9] tracking-[-0.05em] text-ember [-webkit-text-stroke:2px_hsl(var(--cream))] [paint-order:stroke_fill]"
-        style={{ fontSize: 'clamp(1.75rem, 7.4vw, 8.5rem)' }}
+        className="select-none text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] font-semibold leading-none tracking-[-0.04em] text-background [-webkit-text-stroke:1px_hsl(var(--cream)/0.85)] [paint-order:stroke_fill]"
       >
         Narasimha Odugu
       </p>
-      <div className="mt-5 flex flex-col gap-4 text-small sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center justify-between gap-8 text-small text-cream-muted sm:justify-end">
         <p>
-          <span className="sr-only">Narasimha Odugu. </span>© {new Date().getFullYear()} Narasimha Odugu
+          <span className="sr-only">Narasimha Odugu. </span>© {new Date().getFullYear()}
         </p>
         <a
           href="#home"
@@ -21,7 +19,7 @@ const Footer = () => (
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="tap inline-flex items-center underline decoration-ink/40 underline-offset-[6px] transition-colors duration-micro hover:decoration-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className="tap inline-flex items-center text-cream-soft transition-colors duration-micro hover:text-foreground"
         >
           Back to top
         </a>

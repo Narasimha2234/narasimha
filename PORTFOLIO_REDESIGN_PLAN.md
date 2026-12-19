@@ -200,14 +200,12 @@ One section (`EducationSection.tsx`, data in `education/educationData.ts`). Labe
 - After arrival: label, masked headline, supporting line, masked year, degree, details; then the foundation stroke draws (about 1.1s); only after it completes does each certification reveal, independently, as it enters the viewport. Reverse scrolling retracts the top block.
 - Verified in browser: desktop transition and sequence, 820 tablet (fixed a clipped year by sizing it to its column), 375 phone, and temporarily 8 certifications (index grew, link appeared only for the entry with a url). Reduced motion not testable in the pane.
 
-### Contact and footer: Orange Eclipse
-All contact content is visible in the charcoal theme on arrival (label THE NEXT CHAPTER, "Let's talk.", diagonal arrow, divider, info and form). As the section scrolls through the viewport, an orange surface rises from the bottom-right, clipped by a curved polygon computed from the section's measured size; the same clip hides the charcoal layer's identity along the boundary, so each element changes colour exactly at the curve. Progress is document scroll (`useScroll` over the section, lightly spring-smoothed), nothing is pinned and it finishes as the section bottom reaches the viewport bottom, before the footer. Reverse scroll reverses it.
-- One real form only. The orange layer is an `aria-hidden`, `inert`, `pointer-events-none` visual copy of the same component, driven by the same state (values, focus caret, submitting), laid out identically (checked: zero offset across 18 elements, identical field and button sizes).
-- Orange theme: cream headline, charcoal period, cream arrow and divider, transparent fields with charcoal underlines, charcoal button with cream text, charcoal small text for contrast.
-- Footer continues the orange with an oversized outlined name; sized by viewport width so it never overflows on phones.
-- Compact pass (user feedback: too big): headline capped at 5.5rem, arrow 5rem, tighter section padding and gaps, 3-row message box, smaller footer name; the whole contact block now fits one desktop screen. Inputs are `display:block` so the real and orange layers stay pixel-aligned.
-- Reduced motion: static orange contact theme with the real content, no overlay.
-- Verified in browser: desktop mid-crossing, finished, footer; typing while the curve crosses the form kept focus and value and mirrored in the copy; 820 tablet; 375 phone (no horizontal overflow after fixing the footer name). Not tested: reduced motion, actual submission to Formspree.
+### Contact and footer: Orange Eclipse (redesigned, compact)
+First version (full orange flood, oversized type) was rejected as too big and not premium. Replaced with a restrained version in the Hero's own language: the section stays charcoal, and a large dark disc with a fine ember rim and soft rim glow rises behind the content as the section scrolls into view (transform and opacity only, scroll-driven, reversible, nothing pinned, behind all content, never takes input). Orange stays a ~5% accent.
+- Compact layout: label THE NEXT CHAPTER, "Let's talk." capped at 3.75rem, short line of copy, contact details as hairline-divided rows (email, phone, location), small social links; the form sits in a subtle raised panel with underline fields, a 3-row message and a compact cream send button. Single real form; validation, Formspree submission, loading and toast behaviour unchanged.
+- Footer: slim row with a small outlined name, the year and Back to top.
+- Reduced motion: the disc is static (no scroll transform).
+- Verified in browser: desktop mid-scroll and final, 820 tablet, 375 phone (no overflow), typing keeps focus. Not tested: reduced motion, a real Formspree submission.
 
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
