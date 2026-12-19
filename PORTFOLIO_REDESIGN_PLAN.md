@@ -149,6 +149,10 @@ Text and layout unchanged. All motion is scroll-linked (framer-motion `useScroll
 - Curve reshaped to the reference: it now rises steeply from the bottom near the middle and eases out toward the right edge (convex shoulder), flat and off-screen at the far left so the edge stays smooth as it climbs. Overlap with the hero is 17svh on tablet/desktop and 8svh on phones, to stay clear of the designation.
 - **Headline fix:** the surface fill used to extend 600 units below the curve and painted over the "For the phone in your hand..." headline (positioned SVG over static text). The fill now ends at the SVG's own bottom edge, so the headline is always visible.
 
+## About redesign: Flowing Line Reveal
+Photo and biography removed. Typographic section: "ABOUT ME" label, headline "I care about how things work." (orange full stop), a five-curve SVG on the left (centre line orange at 2px, four neutral lines at 1.25px) with the two-sentence description on the right, a hairline divider, and three principles in columns (stacked on phones). No cards, glow or photos.
+One scroll-linked timeline (`useScroll` on the section; reverse-safe): label and masked headline, then the orange line draws left to right with the neutrals following, description, divider draws, principles stagger in. Same easing and stroke weights as the Expertise drawings. Reduced motion shows the finished static composition.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.
