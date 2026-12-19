@@ -1,119 +1,129 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Modern Developer Portfolio Design System 
-All colors MUST be HSL for proper theming.
-*/
-
+/*
+ * Design tokens: Direction A "Viewport".
+ *
+ * Palette (mandatory, ~80 / 15 / 5):
+ *   charcoal  #121212   cream  #F5EBDD   orange  #FF5A36
+ *
+ * Colours are stored as HSL channels so Tailwind can apply opacity.
+ * Semantic names (background, foreground, card...) feed the shadcn components.
+ * Brand names (ink, cream, ember) are for new work.
+ * The single charcoal canvas is applied to both :root and .dark on purpose,
+ * so the legacy theme toggle can no longer produce a light page.
+ */
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 220 14% 8%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 220 14% 8%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 14% 8%;
-
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 98%;
-    --primary-glow: 221 83% 65%;
-
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 220 14% 8%;
-
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
-
-    --accent: 262 83% 58%;
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 221 83% 53%;
-
-    --radius: 0.75rem;
-
-    /* Portfolio-specific design tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(221 83% 53%), hsl(262 83% 58%));
-    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 14% 98%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 14% 99%));
-    
-    --shadow-elegant: 0 10px 40px -10px hsl(221 83% 53% / 0.15);
-    --shadow-card: 0 4px 20px -4px hsl(220 9% 46% / 0.1);
-    --shadow-glow: 0 0 30px hsl(221 83% 53% / 0.3);
-    
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
+  :root,
   .dark {
-    --background: 220 27% 8%;
-    --foreground: 220 14% 95%;
+    /* Brand colours */
+    --ink: 0 0% 7.1%;                 /* #121212 primary background */
+    --ink-raised: 0 0% 9.8%;         /* #191919 secondary background */
+    --ink-surface: 0 0% 13.3%;        /* #222222 elevated surface */
+    --line: 0 0% 18.8%;               /* #303030 border */
+    --cream: 35 54.5% 91.4%;            /* #F5EBDD primary text and actions */
+    --cream-soft: 33.3 10.8% 67.5%;       /* #B5ADA3 secondary text */
+    --cream-muted: 31.8 7.2% 53.5%;       /* #918980 muted text */
+    --ember: 10.8 100% 60.6%;           /* #FF5A36 accent */
+    --ember-hover: 10.7 100% 68%;     /* #FF795C accent hover */
 
-    --card: 220 25% 10%;
-    --card-foreground: 220 14% 95%;
+    /* Semantic tokens consumed by shadcn components */
+    --background: var(--ink);
+    --foreground: var(--cream);
 
-    --popover: 220 25% 10%;
-    --popover-foreground: 220 14% 95%;
+    --card: var(--ink-raised);
+    --card-foreground: var(--cream);
 
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 98%;
-    --primary-glow: 221 83% 65%;
+    --popover: var(--ink-surface);
+    --popover-foreground: var(--cream);
 
-    --secondary: 220 20% 15%;
-    --secondary-foreground: 220 14% 95%;
+    --primary: var(--cream);
+    --primary-foreground: var(--ink);
+    --primary-glow: var(--ember-hover);
 
-    --muted: 220 20% 15%;
-    --muted-foreground: 220 9% 65%;
+    --secondary: var(--ink-surface);
+    --secondary-foreground: var(--cream);
 
-    --accent: 262 83% 58%;
-    --accent-foreground: 0 0% 98%;
+    --muted: var(--ink-surface);
+    --muted-foreground: var(--cream-soft);
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --accent: var(--ember);
+    --accent-foreground: var(--ink);
 
-    --border: 220 20% 18%;
-    --input: 220 20% 18%;
-    --ring: 221 83% 53%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: var(--cream);
 
-    /* Dark mode portfolio tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(221 83% 53%), hsl(262 83% 58%));
-    --gradient-subtle: linear-gradient(180deg, hsl(220 27% 8%), hsl(220 25% 10%));
-    --gradient-card: linear-gradient(145deg, hsl(220 25% 10%), hsl(220 23% 12%));
-    
-    --shadow-elegant: 0 10px 40px -10px hsl(221 83% 53% / 0.25);
-    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.2);
-    --shadow-glow: 0 0 40px hsl(221 83% 53% / 0.4);
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: var(--line);
+    --input: var(--line);
+    --ring: var(--ember);
+
+    --radius: 0.5rem;
+
+    /* Environmental lighting, used on a few moments only */
+    --glow-ember: radial-gradient(60% 60% at 50% 0%, hsl(var(--ember) / 0.22), transparent 70%);
+    --glow-edge: linear-gradient(90deg, transparent, hsl(var(--ember) / 0.5), transparent);
+    --fade-ink: linear-gradient(180deg, hsl(var(--ink)), hsl(var(--ink-raised)));
+
+    /* Legacy gradient tokens, remapped so unrebuilt sections stay on brand */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--ember)), hsl(var(--ember-hover)));
+    --gradient-subtle: var(--fade-ink);
+    --gradient-card: linear-gradient(145deg, hsl(var(--ink-raised)), hsl(var(--ink-surface)));
+
+    /* Elevation is mostly tone, not shadow */
+    --shadow-elegant: 0 24px 60px -24px hsl(0 0% 0% / 0.6);
+    --shadow-card: 0 1px 0 0 hsl(var(--line));
+    --shadow-glow: 0 0 40px hsl(var(--ember) / 0.18);
+
+    /* Typography */
+    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+    --text-display: clamp(3.5rem, 1.6rem + 9.2vw, 11rem);
+    --text-h1: clamp(2.5rem, 1.5rem + 4.6vw, 5.5rem);
+    --text-h2: clamp(1.875rem, 1.3rem + 2.4vw, 3.5rem);
+    --text-h3: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+    --text-lead: clamp(1.125rem, 1.02rem + 0.5vw, 1.5rem);
+    --text-body: 1rem;
+    --text-small: 0.875rem;
+    --text-mono: 0.8125rem;
+
+    --track-display: -0.05em;
+    --track-heading: -0.03em;
+    --track-body: -0.005em;
+
+    /* Layout */
+    --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);
+    --section-y: clamp(5rem, 2.5rem + 7vw, 10rem);
+    --content-max: 90rem;
+    --measure: 38rem;
+
+    /* Motion: durations */
+    --dur-micro: 180ms;
+    --dur-ui: 320ms;
+    --dur-reveal: 700ms;
+    --dur-signature: 1100ms;
+
+    /* Motion: easing */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+    --transition-smooth: all var(--dur-ui) var(--ease-out);
+    --transition-bounce: all var(--dur-ui) var(--ease-out);
+
+    --sidebar-background: var(--ink-raised);
+    --sidebar-foreground: var(--cream);
+    --sidebar-primary: var(--ember);
+    --sidebar-primary-foreground: var(--ink);
+    --sidebar-accent: var(--ink-surface);
+    --sidebar-accent-foreground: var(--cream);
+    --sidebar-border: var(--line);
+    --sidebar-ring: var(--ember);
   }
 }
 
@@ -122,17 +132,89 @@ All colors MUST be HSL for proper theming.
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    letter-spacing: var(--track-body);
+    font-feature-settings: 'ss01', 'cv11';
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: var(--track-heading);
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  ::selection {
+    background: hsl(var(--ember));
+    color: hsl(var(--ink));
+  }
+
+  /* One consistent, visible focus style for every interactive element */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ember));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Icon rule: one-colour lucide icons with a fine, consistent stroke */
+  .lucide {
+    stroke-width: 1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
-  /* Portfolio-specific component styles */
+  /* Layout primitives (see components/primitives) */
+  .container-page {
+    width: 100%;
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section-y {
+    padding-block: var(--section-y);
+  }
+
+  /* Minimum comfortable touch target */
+  .tap {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  /* Legacy helpers kept so sections not yet rebuilt keep working */
   .gradient-primary {
     background: var(--gradient-primary);
   }
@@ -165,32 +247,31 @@ All colors MUST be HSL for proper theming.
     transition: var(--transition-bounce);
   }
 
-  /* Interactive elements */
   .hero-button {
-    @apply relative overflow-hidden bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold transition-smooth hover:shadow-glow hover:scale-105 active:scale-95;
+    @apply relative inline-flex items-center justify-center overflow-hidden rounded-full bg-primary px-8 py-4 font-medium text-primary-foreground transition-smooth hover:bg-primary/90 active:scale-[0.98];
   }
 
   .project-card {
-    @apply relative rounded-xl border bg-card p-6 shadow-card transition-smooth hover:shadow-elegant hover:-translate-y-2;
+    @apply relative rounded-lg border bg-card p-6 transition-smooth hover:border-foreground/30;
   }
 
   .skill-badge {
-    @apply inline-flex items-center px-4 py-2 rounded-full bg-secondary text-secondary-foreground text-sm font-medium transition-smooth hover:bg-accent hover:text-accent-foreground hover:scale-105;
+    @apply inline-flex items-center rounded-full border bg-transparent px-4 py-2 text-sm font-medium text-secondary-foreground transition-smooth hover:border-accent hover:text-accent;
   }
 
   .timeline-item {
-    @apply relative pl-8 pb-8 border-l-2 border-border transition-smooth hover:border-primary;
+    @apply relative border-l border-border pb-8 pl-8 transition-smooth hover:border-accent;
   }
 
   .timeline-dot {
-    @apply absolute -left-3 w-6 h-6 bg-primary rounded-full border-4 border-background transition-smooth;
+    @apply absolute -left-[7px] h-3 w-3 rounded-full border-2 border-background bg-accent transition-smooth;
   }
 
   .contact-input {
-    @apply w-full px-4 py-3 rounded-lg border bg-background text-foreground placeholder-muted-foreground transition-smooth focus:ring-2 focus:ring-primary focus:border-transparent;
+    @apply w-full rounded-lg border bg-background px-4 py-3 text-foreground transition-smooth placeholder:text-muted-foreground focus:border-transparent focus:ring-2 focus:ring-ring;
   }
 
   .glass-card {
-    @apply backdrop-blur-lg bg-background/80 border border-border/50;
+    @apply border-border bg-background/90 backdrop-blur-md;
   }
 }

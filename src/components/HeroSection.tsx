@@ -1,116 +1,120 @@
-import { ArrowDown, Download, Github, Linkedin, Mail } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import profilePhoto from '@/assets/profile-photo.jpg';
-import resumePdf from '@/assets/narasimha.pdf';
+import { useEffect, useRef } from 'react';
+import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { Container } from '@/components/primitives/Container';
+import { maskLine, rise, stagger, staggerChildren, useMotionSafe } from '@/lib/motion';
+
+/**
+ * Hero: a personal introduction. Only identity and designation.
+ *
+ * The section is sticky, so the Expertise section can rise over it (the
+ * Eclipse Reveal). While it is being covered, the content drifts up and dims.
+ */
+
+const nameStagger = staggerChildren(stagger.base, 0.25);
 
 const HeroSection = () => {
-  const scrollToAbout = () => {
-    const element = document.getElementById('about');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-  const scrollToContact = () => {
-    const element = document.getElementById('contact');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const motionSafe = useMotionSafe();
+  const sectionRef = useRef<HTMLElement>(null);
 
-  const downloadResume = () => {
-    const link = document.createElement('a');
-    link.href = resumePdf;
-    link.download = 'Narasimha.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  /* Content drifts up and dims as the next surface covers it. */
+  const { scrollY } = useScroll();
+  const fade = useTransform(scrollY, (v) => {
+    const h = typeof window === 'undefined' ? 800 : window.innerHeight;
+    return 1 - Math.min(1, v / h) * 0.7;
+  });
+  const drift = useTransform(scrollY, (v) => -v * 0.14);
+
+  /* Very soft ember light that follows the cursor (mouse only). */
+  const lightX = useMotionValue(0);
+  const lightY = useMotionValue(0);
+  const sx = useSpring(lightX, { stiffness: 80, damping: 26, mass: 0.7 });
+  const sy = useSpring(lightY, { stiffness: 80, damping: 26, mass: 0.7 });
+  const light = useMotionTemplate`radial-gradient(700px circle at ${sx}px ${sy}px, hsl(var(--ember) / 0.1), transparent 62%)`;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const rest = () => {
+      const r = el.getBoundingClientRect();
+      lightX.set(r.width * 0.72);
+      lightY.set(r.height * 0.62);
+    };
+    rest();
+    sx.jump(lightX.get());
+    sy.jump(lightY.get());
+    if (!motionSafe) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      lightX.set(e.clientX - r.left);
+      lightY.set(e.clientY - r.top);
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', rest);
+    return () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', rest);
+    };
+  }, [motionSafe, lightX, lightY, sx, sy]);
+
+  const hidden = motionSafe ? 'hidden' : false;
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center gradient-subtle">
-      <div className="container mx-auto px-4 py-20">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
-          {/* Text Content */}
-          <div className="lg:w-1/2 text-center lg:text-left ">
-            <div className="animate-fade-in">
-              <p className="text-primary font-semibold mb-4">Hello, I'm</p>
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6">
-                <span className="gradient-primary bg-clip-text text-transparent">
-                  Narasimha
+    <section
+      ref={sectionRef}
+      id="home"
+      aria-labelledby="hero-title"
+      className="sticky top-0 z-0 flex h-[100svh] flex-col justify-end overflow-hidden pb-[clamp(3.5rem,11svh,7rem)]"
+    >
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: light }} />
+
+      <Container className="relative">
+        <motion.div
+          style={motionSafe ? { opacity: fade, y: drift } : undefined}
+          className="[container-type:inline-size]"
+        >
+          <motion.div initial={hidden} animate="show" variants={nameStagger}>
+            <motion.p variants={rise} className="mb-[clamp(0.75rem,2.5cqi,1.75rem)] text-lead text-cream-soft">
+              Hello, I'm
+            </motion.p>
+
+            <h1
+              id="hero-title"
+              className="font-semibold leading-[0.9] tracking-[-0.05em] text-[clamp(3rem,21cqi,8rem)] md:text-[clamp(4rem,12.4cqi,15rem)]"
+            >
+              <span className="sr-only">Narasimha Odugu</span>
+              <span aria-hidden="true" className="block md:inline">
+                <span
+                  className="inline-block overflow-hidden align-top"
+                  style={{ paddingBlock: '0.06em', marginBlock: '-0.06em' }}
+                >
+                  <motion.span variants={maskLine} className="inline-block">
+                    Narasimha
+                  </motion.span>
                 </span>
-              </h1>
-              <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-muted-foreground mb-6">
-                Full-Stack Developer
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8 max-w-2xl text-justify">
-                Passionate about creating exceptional digital experiences with modern technologies. 
-                I specialize in React, Java Spring Boot, and building scalable web applications 
-                that make a difference.
-              </p>
-            </div>
+              </span>{' '}
+              <span aria-hidden="true" className="block md:inline">
+                <span
+                  className="inline-block overflow-hidden align-top"
+                  style={{ paddingBlock: '0.06em', marginBlock: '-0.06em' }}
+                >
+                  <motion.span variants={maskLine} className="inline-block">
+                    Odugu<span className="text-ember">.</span>
+                  </motion.span>
+                </span>
+              </span>
+            </h1>
 
-            <div className="animate-fade-in-up flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
-              <Button className="hero-button" onClick={scrollToContact}>
-                <Mail className="mr-2 h-5 w-5" />
-                Get In Touch
-              </Button>
-              <Button variant="outline" className="transition-smooth hover:shadow-card" onClick={downloadResume}>
-                <Download className="mr-2 h-5 w-5" />
-                Download Resume
-              </Button>
-            </div>
-
-            <div className="animate-scale-in flex justify-center lg:justify-start space-x-6">
-              <a 
-                href="https://github.com/Narasimha2234/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-smooth hover:shadow-glow hover:scale-110"
-              >
-                <Github className="h-6 w-6" />
-              </a>
-              <a 
-                href="https://www.linkedin.com/in/narasimha082/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-smooth hover:shadow-glow hover:scale-110"
-              >
-                <Linkedin className="h-6 w-6" />
-              </a>
-              <a 
-                href="#contact"
-                className="p-3 rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-smooth hover:shadow-glow hover:scale-110"
-              >
-                <Mail className="h-6 w-6" />
-              </a>
-            </div>
-          </div>
-
-          {/* Profile Photo */}
-          <div className="lg:w-1/2 flex justify-center">
-            <div className="animate-float">
-              <div className="relative">
-                <div className="absolute inset-0 gradient-primary rounded-full blur-2xl opacity-30 animate-glow-pulse"></div>
-                <img
-                  src={profilePhoto}
-                  alt="Alex Johnson"
-                  className="relative w-80 h-80 md:w-96 md:h-96 rounded-full object-cover shadow-elegant"
-                />
+            <div className="mt-[clamp(1.75rem,4.5cqi,3.5rem)]">
+              <div className="overflow-hidden" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}>
+                <motion.p variants={maskLine} className="text-h3 font-normal text-foreground">
+                  Mobile App &amp; Web Developer
+                </motion.p>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <button
-            onClick={scrollToAbout}
-            className="p-2 rounded-full bg-background/80 backdrop-blur-sm border hover:shadow-glow transition-smooth"
-          >
-            <ArrowDown className="h-6 w-6 text-primary" />
-          </button>
-        </div>
-      </div>
+          </motion.div>
+        </motion.div>
+      </Container>
     </section>
   );
 };

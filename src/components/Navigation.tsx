@@ -1,134 +1,185 @@
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Moon, Sun, Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import GooeyNav from '../../ui/blocks/Components/GooeyNav/GooeyNav';
+import { ease, duration } from '@/lib/motion';
+import { Container } from '@/components/primitives/Container';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import resumePdf from '@/assets/narasimha.pdf';
 
-interface NavigationProps {
-  isDark: boolean;
-  toggleTheme: () => void;
-}
+/**
+ * Sections that exist on the page today. Several sections can belong to one
+ * nav item (for example Skills and About both light up "About").
+ */
+const links = [
+  { label: 'Work', href: '#projects', sections: ['projects'] },
+  { label: 'Experience', href: '#experience', sections: ['experience', 'education'] },
+  { label: 'About', href: '#about', sections: ['expertise', 'about', 'skills'] },
+  { label: 'Contact', href: '#contact', sections: ['contact'] },
+];
 
-const Navigation = ({ isDark, toggleTheme }: NavigationProps) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+// Must follow the order the sections appear on the page.
+const sectionIds = ['expertise', 'about', 'skills', 'projects', 'experience', 'education', 'contact'];
 
-  const navItems = [
-    { id: 'home', label: 'Home', href: '#home' },
-    { id: 'about', label: 'About', href: '#about' },
-    { id: 'skills', label: 'Skills', href: '#skills' },
-    { id: 'projects', label: 'Projects', href: '#projects' },
-    { id: 'experience', label: 'Experience', href: '#experience' },
-    { id: 'education', label: 'Education', href: '#education' },
-    { id: 'contact', label: 'Contact', href: '#contact' },
-  ];
+/** Returns the link that owns the section currently under the top third of the screen. */
+function useActiveLink() {
+  const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = navItems.map(item => document.getElementById(item.id));
-      const scrollPosition = window.scrollY + 100;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section && section.offsetTop <= scrollPosition) {
-          setActiveSection(navItems[i].id);
-          break;
+    const update = () => {
+      const line = window.innerHeight * 0.35;
+      let current: string | null = null;
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) {
+          current = links.find((l) => l.sections.includes(id))?.href ?? null;
         }
       }
+      setActive((prev) => (prev === current ? prev : current));
     };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
-    }
+  return active;
+}
+
+/** The text links and résumé action, shared by the hero nav and the floating nav. */
+const NavLinks = ({ active, label }: { active: string | null; label: string }) => (
+  <nav aria-label={label} className="hidden items-center gap-10 md:flex">
+    <ul className="flex items-center gap-8">
+      {links.map((l) => {
+        const isActive = active === l.href;
+        return (
+          <li key={l.href} className="relative">
+            <a
+              href={l.href}
+              aria-current={isActive ? 'true' : undefined}
+              className={cn(
+                'tap relative flex items-center text-small transition-colors duration-micro ease-out hover:text-foreground',
+                'after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-cream/40 after:transition-transform after:duration-ui after:ease-expo hover:after:scale-x-100 motion-reduce:after:transition-none',
+                isActive ? 'text-foreground after:hidden' : 'text-cream-soft'
+              )}
+            >
+              {l.label}
+            </a>
+            {isActive && (
+              <motion.span
+                layoutId={`nav-indicator-${label}`}
+                transition={{ duration: duration.ui, ease: ease.out }}
+                className="absolute inset-x-0 bottom-2 h-px bg-ember"
+              />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    <a
+      href={resumePdf}
+      download="Narasimha.pdf"
+      className="tap flex items-center text-small text-cream-soft underline decoration-line underline-offset-[6px] transition-colors duration-micro ease-out hover:text-foreground hover:decoration-ember"
+    >
+      Resume
+    </a>
+  </nav>
+);
+
+const Navigation = () => {
+  const active = useActiveLink();
+  const [open, setOpen] = useState(false);
+  const [floating, setFloating] = useState(false);
+
+  /* Floating nav: only after the hero, and only while scrolling up. */
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const pastHero = y > window.innerHeight * 1.1;
+      if (!pastHero) setFloating(false);
+      else if (y < last - 4) setFloating(true);
+      else if (y > last + 4) setFloating(false);
+      last = y;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Close the sheet first so its scroll lock is released, then scroll.
+  const goTo = (href: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setOpen(false);
+    window.setTimeout(() => {
+      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      history.replaceState(null, '', href);
+    }, 60);
   };
 
+  const menuTrigger = 'tap -mr-2 px-2 text-small text-cream-soft transition-colors duration-micro hover:text-foreground md:hidden';
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <div 
-            className="text-2xl font-bold gradient-primary bg-clip-text text-transparent cursor-pointer"
-            onClick={() => scrollToSection('home')}
-          >
-            Portfolio
-          </div>
+    <Sheet open={open} onOpenChange={setOpen}>
+      {/* In the hero composition: no background, scrolls away with the page */}
+      <header className="absolute inset-x-0 top-0 z-30">
+        <Container className="flex h-[4.5rem] items-center justify-end">
+          <NavLinks active={active} label="Primary" />
+          <SheetTrigger className={menuTrigger}>Menu</SheetTrigger>
+        </Container>
+      </header>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-          
-               <GooeyNav
-               items={navItems}
-               particleCount={7}
-               particleDistances={[90, 20]}
-               particleR={50}
-               initialActiveIndex={0}
-               animationTime={500}
-               timeVariance={200}
-               colors={[
-                 "hsl(221, 83%, 53%)", // brand color
-                 "rgba(255,255,255,0.7)", // white with opacity
-                 "rgba(255,255,255,0.4)", // white with lower opacity
-                 "hsl(221, 83%, 53%, 0.6)", // brand color with opacity
-               ]}
-               isDark={isDark}
-             />
-          
-          </div>
+      {/* Elsewhere on the page: the same links, text only, shown when scrolling up */}
+      <div
+        aria-hidden={!floating}
+        className={cn(
+          'pointer-events-none fixed inset-x-0 top-0 z-40 transition-[transform,opacity,visibility] duration-ui ease-expo motion-reduce:transition-none',
+          floating ? 'translate-y-0 opacity-100 visible' : '-translate-y-3 opacity-0 invisible'
+        )}
+        style={{ background: 'linear-gradient(180deg, hsl(var(--ink)) 0%, hsl(var(--ink) / 0.85) 55%, transparent 100%)' }}
+      >
+        <Container className="pointer-events-auto flex h-[4.5rem] items-center justify-end">
+          <NavLinks active={active} label="Floating" />
+          <SheetTrigger className={menuTrigger} tabIndex={floating ? 0 : -1}>
+            Menu
+          </SheetTrigger>
+        </Container>
+      </div>
 
-          {/* Theme Toggle & Mobile Menu */}
-          <div className="flex items-center space-x-4">
-            {/* <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              className="transition-smooth hover:shadow-glow"
-            >
-              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button> */}
-
-            {/* Mobile Menu Button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
-              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t">
-            <div className="flex flex-col space-y-3 pt-4">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
+      <SheetContent side="top" className="flex h-[100svh] flex-col justify-between border-0 p-0">
+        <SheetTitle className="sr-only">Menu</SheetTitle>
+        <nav aria-label="Mobile" className="px-[var(--gutter)] pt-28">
+          <ul className="flex flex-col gap-2">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  onClick={goTo(l.href)}
+                  aria-current={active === l.href ? 'true' : undefined}
                   className={cn(
-                    "text-left px-2 py-2 text-sm font-medium transition-smooth hover:text-primary",
-                    activeSection === item.id 
-                      ? "text-primary" 
-                      : "text-muted-foreground"
+                    'block py-2 text-h2 transition-colors duration-micro',
+                    active === l.href ? 'text-foreground' : 'text-cream-soft hover:text-foreground'
                   )}
                 >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </nav>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="px-[var(--gutter)] pb-10">
+          <a
+            href={resumePdf}
+            download="Narasimha.pdf"
+            className="tap inline-flex items-center text-lead text-cream-soft underline decoration-line underline-offset-[6px] hover:text-foreground"
+          >
+            Resume
+          </a>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 };
 

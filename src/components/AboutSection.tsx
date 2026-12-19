@@ -1,80 +1,52 @@
-import { Code, Coffee, Users, Award } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import Stack from '../../ui/blocks/Components/Stack/Stack';
+import { Container } from '@/components/primitives/Container';
+import { ImageReveal } from '@/components/primitives/ImageReveal';
+import { Reveal } from '@/components/primitives/Reveal';
+import portrait from '@/assets/profile-photo.jpg';
 
-const AboutSection = () => {
-  const stats = [
-    { icon: Code, label: 'Projects Completed', value: '5+' },
-    { icon: Coffee, label: 'Cups of Coffee', value: '100+' },
-    { icon: Users, label: 'Happy Clients', value: '3+' },
-    { icon: Award, label: 'Years Experience', value: '1+' },
-  ];
+const AboutSection = () => (
+  <section
+    id="about"
+    aria-labelledby="about-title"
+    className="section-y border-t border-line"
+  >
+    <Container>
+      <div className="grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-14 md:grid-cols-12">
+        <Reveal className="md:col-span-5">
+          <h2 id="about-title" className="text-h1">
+            About
+          </h2>
+          <ImageReveal
+            src={portrait}
+            alt="Portrait of Narasimha Odugu"
+            parallax
+            className="mt-10 aspect-[4/5] max-w-[26rem]"
+          />
+        </Reveal>
 
-  return (
-    <section id="about" className="py-20 bg-background">
-      <div className="container mx-auto px-4 text-justify">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">About Me</h2>
-          <div className="w-24 h-1 gradient-primary rounded-full mx-auto mb-6"></div>
-          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            I'm a passionate full-stack developer with a love for creating innovative solutions 
-            that bridge the gap between design and functionality.
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-12 items-center ">
-          {/* About Text */}
-          <div className="animate-fade-in-up ">
-            <h3 className="text-2xl font-semibold mb-6">My Journey</h3>
-            <div className="space-y-4 text-muted-foreground">
-              <p>
-                With over 1.1 years of experience in software development, I've had the privilege 
-                of working on diverse projects ranging from small business websites to large-scale 
-                enterprise applications.
-              </p>
-              <p>
-                My expertise lies in modern web technologies, particularly React for frontend 
-                development and Java Spring Boot for robust backend solutions. I believe in 
-                writing clean, maintainable code and following best practices.
-              </p>
-              <p>
-                When I'm not coding, you can find me exploring new technologies
-              </p>
-            </div>
-
-            <div className="mt-8">
-              <h4 className="text-xl font-semibold mb-4">What I Bring to the Table</h4>
-              <ul className="space-y-2 text-muted-foreground">
-                <li className="flex items-center">
-                  <div className="w-2 h-2 gradient-primary rounded-full mr-3"></div>
-                  Strong problem-solving skills and attention to detail
-                </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 gradient-primary rounded-full mr-3"></div>
-                  Experience with agile development methodologies
-                </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 gradient-primary rounded-full mr-3"></div>
-                  Excellent communication and team collaboration
-                </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 gradient-primary rounded-full mr-3"></div>
-                  Continuous learning mindset and adaptability
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Stats Grid */}
-          <div className="animate-scale-in flex justify-center ">
-            <div className="grid grid-cols-1 gap-6">
-              <Stack stats={stats} cardDimensions={{ width: 300, height: 300 }} />
-            </div>
-          </div>
+        <div className="space-y-7 md:col-span-6 md:col-start-7 md:pt-[clamp(4rem,8vw,9rem)]">
+          <Reveal>
+            <p className="text-h3 font-normal">
+              I build mobile and web products, and I care about the details that make them feel
+              finished.
+            </p>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <p className="text-lead text-cream-soft">
+              I'm a software engineer in Hyderabad. I work with React and React Native on the
+              front, and Java with Spring Boot behind it. Since April 2024 I've been at ORCHASP
+              Limited, first as a frontend intern and now as an associate software engineer.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="max-w-measure text-base text-cream-muted">
+              I like clean, maintainable code, reusable components and interfaces that work well on
+              a phone first. When I'm not coding, I'm exploring new technologies.
+            </p>
+          </Reveal>
         </div>
       </div>
-    </section>
-  );
-};
+    </Container>
+  </section>
+);
 
 export default AboutSection;

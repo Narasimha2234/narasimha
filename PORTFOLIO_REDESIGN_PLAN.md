@@ -1,0 +1,161 @@
+# Portfolio redesign plan
+
+## Approved direction
+**A. Viewport** (approved), with the hero **revised** (see "Hero direction v3" below). Type-led, editorial, no device mockups. Portrait photo is used in About only.
+
+Palette (mandatory, about 80 / 15 / 5): charcoal `#121212`, cream `#F5EBDD`, orange `#FF5A36`. Fonts: Geist and Geist Mono (OFL, self-hosted via Fontsource).
+
+## Hero direction v3 (current, supersedes the drag-to-resize hero)
+Personal-brand introduction instead of a capability pitch.
+- **Content:** "Hello, I'm" (small), **Narasimha Odugu.** as the oversized element with a subtle orange full stop, and "Mobile App & Web Developer" below. Nothing else: no summary, stats, buttons or scroll indicator.
+- **Navigation:** part of the hero composition. Text only (Work, Experience, About, Contact, Resume) at the top right, no name or logo, no background, border or container. It scrolls away with the hero. After the hero it returns as a fixed, text-only bar that hides while scrolling down and shows when scrolling up, so it never duplicates the hero version.
+- **Eclipse Reveal:** the hero stays pinned while the next section rises over it. That section's top edge is a wide curved surface with a thin, softly lit orange rim. It covers the name and designation progressively and reveals the Expertise section as the surface itself (a real occlusion, not a crossfade). The hero content drifts up and dims slightly under it. Native scroll only. Reduced motion: no drift or dimming.
+- **Expertise section** (new, replaces the capability copy that used to live in the hero): an editorial two-part composition, Mobile and Web, using only what you listed (React Native and React, Android and iOS, TypeScript and JavaScript, native integrations, Firebase, end-to-end work, App Store and Google Play submission, build and release automation, open source) plus the Spring Boot backend from your existing portfolio.
+- **Removed from the hero:** drag-to-resize edge, reset, light trail, intro paragraph and button. The cursor-following ember light stays, very subtle.
+- **Note:** an earlier "Eclipse Reveal" was never built; this is its first implementation from the brief.
+
+## Design decisions
+- One charcoal canvas. Light theme is visually disabled (the toggle still exists but has no effect). **Awaiting approval to remove the toggle** (planned for Stage 4 with the new nav).
+- Cream is the primary action colour. Orange is rare: focus rings, one accent action per view, small lighting moments.
+- Motion: CSS for simple transitions, framer-motion (already installed) for choreography. No GSAP, no smooth-scroll library. Native scrolling is never hijacked.
+- Durations: micro 180ms, UI 320ms, reveal 700ms, signature 1100ms.
+- No decorative rules, numbered labels, uppercase eyebrows, card trios or glow on components.
+
+## Tokens (all in `src/index.css`, mirrored in `tailwind.config.ts`)
+- Colour: `ink`, `ink-raised`, `ink-surface`, `line`, `cream`, `cream-soft`, `cream-muted`, `ember`, `ember-hover`, plus shadcn semantic names.
+- Type scale: `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-lead`, `text-small`, `text-mono` (fluid clamp sizes with tracking and line height).
+- Layout: `--gutter`, `--section-y`, `max-w-page`, `max-w-measure`; breakpoints are Tailwind defaults plus `3xl` (1920px).
+- Motion: `--dur-*`, `--ease-*` in CSS; `src/lib/motion.ts` for framer-motion.
+- Dev-only reference: http://localhost:8080/design-system (not in production builds).
+
+## Stages
+| Stage | Status |
+|---|---|
+| 1. Audit | Done |
+| 2. Art direction | Done, Direction A approved |
+| 3. Design system foundation | Done |
+| 4. Navigation and hero | **Revised (hero v3), awaiting review** |
+| 5. Remaining sections | Done, awaiting review |
+| 6. Illustrations and atmosphere | Done, awaiting review |
+| 7. Motion | Done, awaiting review |
+| 8. Responsive and accessibility | Done, awaiting review |
+| 9. Critique | Done, awaiting review |
+| 10. Production verification | Done |
+
+## Stage 3: changed files
+- `src/index.css`: rewritten (tokens, base styles, focus, reduced motion, legacy helpers remapped).
+- `src/App.css`: removed Vite template styles, including the `#root` padding and `text-align: center` that constrained the whole site. Kept `.disabled-button`.
+- `tailwind.config.ts`: brand colours, alpha-aware semantic colours, type scale, spacing, durations, easings, `3xl` screen.
+- `index.html`: removed Google Fonts links; added `theme-color` and `color-scheme`.
+- `src/components/ui/button.tsx`: new variants (default cream, accent, outline, ghost, link).
+- `src/lib/utils.ts`: `cn` now knows the custom type scale (otherwise `text-small` wiped colour classes).
+- New: `src/lib/motion.ts`, `src/components/primitives/{Container,Section,SkipLink}.tsx`, `src/pages/DesignSystem.tsx`.
+- `src/App.tsx`: dev-only `/design-system` route.
+- `package.json` and `package-lock.json`: added `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`. npm also removed stale `lovable-tagger` entries from the lockfile.
+
+## Validation (Stage 3)
+- `npm run build` passes. `tsc` passes. New files lint clean.
+- `npm run lint` still reports 11 errors in 5 files that I did not touch: `ui/command.tsx`, `ui/textarea.tsx`, `tailwind.config.ts` (`require`), and two `ui/blocks` components.
+- Checked in the browser: Geist and Geist Mono load, body colours are exact brand values, the old sections render on the new palette, buttons readable.
+
+## Stage 4: navigation and hero
+- `src/components/Navigation.tsx`: rewritten. Text wordmark, four links (Work, Experience, About, Contact) plus Resume, scroll-spy active state with a sliding indicator, transparent until scrolled, full-screen menu sheet on mobile with focus trap and 44px targets.
+- `src/components/HeroSection.tsx`: rewritten. The headline "Mobile. Web." lives in a frame that is a real responsive container. The orange edge is a drag handle (pointer, touch and keyboard: arrows, Home, End). Type scales with the frame and reflows from stacked to one line. Intro: words reveal under a mask, then the frame opens from 288px to full width. Reduced motion: final state, no intro.
+- `src/pages/Index.tsx`: skip link added, `main` has an id, theme state removed (the light/dark toggle is gone with the old nav).
+- `index.html`: new title, meta description and Open Graph tags.
+- `src/components/ui/sheet.tsx`: close button enlarged to a 44px target.
+- `src/index.css`: `scroll-margin-top` on sections so anchors clear the fixed nav.
+- Old `ui/blocks` (GooeyNav, Stack, CircularGallery) are no longer used by the nav; deletion waits for approval.
+
+### Stage 4 refinement (hero v2)
+- Removed the boxed frame. Headline, intro and button are one open column; a thin orange edge with a small hollow handle sets its width.
+- Three layouts (mobile under 560px, tablet 560-899px, desktop 900px and up) with type scaling by container width. Layout changes glide using a small FLIP animation.
+- Added: Reset (appears once the width changes), live "Layout · width" readout, cursor-following ember light (mouse only), curved light trail that draws on load and carries a bright segment as you scroll, text-roll hover on the button, grow-in underline on nav links.
+- Reduced motion: opens at full width, no intro, no glide, static light and trail. Handle still works by pointer, touch and keyboard.
+
+## Stage 5: remaining sections (awaiting review)
+Editorial, left-aligned, hairline dividers, no cards, badges, gradients or icon tiles. Shared `Reveal` and `SectionHead` primitives.
+- **About:** portrait (existing photo) beside three short paragraphs. Removed the invented stats (coffee, clients), the project count and the generic "what I bring" list.
+- **Skills:** a typographic list by group (Mobile, Frontend, Backend, Data, Tools). The circular image gallery was removed from the page.
+- **Projects:** two featured projects as alternating image and text rows, then a "More projects" list. Plain text links, shown only where a URL exists. **Placeholder images:** IndusAyush Mobile, Weather App and IndusAyush Landing Page use Unsplash stock photos until real screenshots arrive (marked `placeholder` in the data, with empty alt text).
+- **Experience / Education:** period on the left, details on the right. Certifications as a simple list.
+- **Contact:** large "Let's talk.", contact details and links, and an underline-style form. Formspree wiring kept; the button now disables while sending.
+- **Footer:** copyright and Back to top only.
+- **Content still needing you:** email address (current one looks like a placeholder), IndusAyush domain (.com on Experience vs .in on Projects), the Interview Simulator link (removed; it pointed to a placeholder GitHub URL), real project screenshots, store links, open-source details.
+
+## Stage 6: light illustrations (awaiting review)
+One-colour line art in cream at low opacity with an orange edge, drawn once on scroll (`src/components/illustrations/Viewport.tsx`). Decorative only (`aria-hidden`); static under reduced motion.
+- **Expertise:** a narrow and a wide abstract viewport frame above Mobile and Web, echoing the old drag-to-resize idea. Not device mockups.
+- **Contact:** a thin orange trail above the form (hidden on mobile), echoing the original hero trail.
+- Deliberately not added: illustrations in About, Skills, Projects, Experience or Education, where the photo, screenshots and type carry the section.
+
+## Stage 7: motion polish (awaiting review)
+Restrained, transform and opacity only, once per element.
+- Section headings rise from under a mask (same language as the hero name); the lead line follows.
+- Images are uncovered by a top-down wipe on first view (`ImageReveal`); the portrait also drifts a few percent inside its frame as you scroll. Project images scale slightly on hover.
+- Form fields draw an orange line from the left on focus.
+- Already in place: hero entrance, Eclipse Reveal, fade-and-rise blocks, hover rolls on buttons, nav underlines, line-art drawing.
+- Reduced motion: every reveal renders in its final state, no parallax, no wipes, no transitions on the focus line.
+
+## Stage 8: responsive and accessibility pass (awaiting review)
+Audited in the browser pane; no code changes were needed.
+- **Structure:** one h1, h2 per section, no skipped levels; header, two named navs (the floating one is hidden from assistive tech and the tab order until it appears), main, footer; skip link; every section labelled by its heading; no duplicate ids; no images without alt (decorative project placeholders have empty alt); every form field has a label; every link and button has an accessible name; external links use `rel="noopener noreferrer"`; `lang="en"`.
+- **Contrast on #121212 / #222222:** cream 15.9 / 13.5, soft cream 8.5 / 7.2, muted cream 5.4 / 4.6, orange 6.0 / 5.1. All pass WCAG AA for body text.
+- **Tap targets:** every link, button and field is at least 44px in one dimension (inline text links use the `.tap` helper).
+- **Keyboard:** logical tab order (skip link, menu, project links, contact details, form, send, back to top); orange 2px focus ring confirmed.
+- **Widths checked, no horizontal overflow:** 320, 375, 768, 812x375 landscape, 1024, 1920. Hero name fits on one line from tablet up and stacks on phones.
+- **Reduced motion:** reveals, wipes, parallax, hero drift, line drawing and hover transitions are all gated on the reduced-motion preference. Not verified with a real OS setting (the browser pane cannot toggle it).
+
+## Stage 9: critique (awaiting review)
+Reviewed the whole page against the brief.
+**Working well:** palette discipline (charcoal dominant, cream type, orange only for the full stops, the rim, focus and a few accents); one consistent editorial voice; the hero and Eclipse Reveal are distinctive; no cards, badges, gradients or mockups; the type scale carries the hierarchy.
+**Fixed in this stage:** Contact was the same size as every other section; "Let's talk." is now display size with an orange full stop, echoing the hero name, so the page ends on a scale change.
+**Open issues, most important first:**
+1. Skills, Experience and Education share one pattern (heading plus hairline rows), so the middle of the page is repetitive. Real project screenshots and content will help; an optional change is a larger, image-led treatment for one of them.
+2. Expertise and Skills overlap in content (Mobile, Web, React Native, React). Consider merging Skills into Expertise once real details arrive.
+3. Three project images are stock photos; they read as placeholders until replaced.
+4. The email, IndusAyush domain and store links remain unconfirmed.
+5. Copy is thin where real facts are missing (open source, store apps, automation); the Expertise paragraphs rely on your earlier brief.
+6. Nothing yet in the page signals "mobile app developer" visually beyond the line art; real app screenshots would do this best.
+
+## Stage 10: production verification (done)
+- `tsc` clean; `npm run build` passes (JS 496 kB, 161 kB gzip; CSS 83 kB, 14 kB gzip; fonts self-hosted).
+- Lint: 11 errors and 7 warnings, all pre-existing and outside redesigned files (`ui/command.tsx`, `ui/textarea.tsx`, `tailwind.config.ts`, `ui/blocks`).
+- Served the production build with `vite preview`: no console errors; all images load (including the Unsplash placeholders); Geist loads; no horizontal overflow; all in-page anchors resolve; no `#` or placeholder links; `/design-system` is correctly absent in production (404).
+- `npm audit` (production deps) reports moderate and high advisories in dependencies; not addressed (a fix may need major upgrades). Review before deploying.
+- Nothing committed, pushed or deployed.
+
+## Stage 9 follow-up: breaking up the repetitive middle
+- **Experience is now image-led** on tablet and desktop: a sticky image panel on the left crossfades as each role crosses the middle of the screen, with the role text on the right. On phones the image is hidden and roles stack as before. Both images are Unsplash placeholders (office, team); replace with real workplace or project photos.
+- **Skills** now uses large type (group names at h2, tools at h3) so it reads at a different scale from Education.
+- Education stays compact on purpose, as the quiet beat before Contact.
+
+## Eclipse to Interface handover (implemented)
+Text and layout unchanged. All motion is scroll-linked (framer-motion `useScroll`/`useTransform`), so it scrubs forward and in reverse; no pinning beyond the existing sticky hero, no scroll hijacking, no filters.
+- **Eclipse (unchanged design):** the Expertise section rises over the sticky hero. The headline no longer has its own entrance: the advancing curve uncovers it.
+- **Handover:** as the curve exits the top, the rim's halo fades to nothing and the rim line softens, while the Mobile column (already approaching) begins to light.
+- **Mobile, then Web** (each with its own scroll window, Mobile first): frame outline draws; the orange edge draws top to bottom; interface lines and blocks draw in sequence; the heading and two paragraphs fade up by 10px in step; a soft ember glow rises while it draws and is gone once settled. Settles into the original static drawing.
+- **Shared system:** one easing curve (`ease.out`) for every scrub; one edge weight (2px) for the rim and both wireframe edges; one glow strength and one ember colour (`lighting` in `src/lib/motion.ts`).
+- **Reduced motion:** drawings, text and rim render in their final state; no glow; no motion.
+
+## Eclipse and assembly corrections (implemented)
+- **Eclipse geometry:** the surface now overlaps the bottom 17svh of the hero, so the thin orange edge is visible at zero scroll. It is an asymmetric, large-radius sweep: low and off-screen at the left, rising to and beyond the right edge, clear of the name and designation on desktop, tablet and phone. Fill and rim are the same path in one SVG, so they cannot drift apart; the same asymmetric curve covers the hero as you scroll.
+- **Glow removed:** no radial gradients, halos or background tints behind the drawings; the expertise background stays charcoal throughout.
+- **Precision stroke reveal:** strokes are drawn with SVG dash drawing (`pathLength`) in #FF5A36 (outline, interface lines and blocks, edge top to bottom), then once the drawing is complete every neutral stroke eases from orange to the original cream at 38% opacity. The orange edge stays orange, as in the original illustration. Mobile first, Web after.
+- Shared: one easing, 2px edge on rim and drawings, one ember colour (`lighting` in `src/lib/motion.ts`).
+- Reduced motion: final static drawings, no rim fade.
+
+### Eclipse correction 2
+- Curve reshaped to the reference: it now rises steeply from the bottom near the middle and eases out toward the right edge (convex shoulder), flat and off-screen at the far left so the edge stays smooth as it climbs. Overlap with the hero is 17svh on tablet/desktop and 8svh on phones, to stay clear of the designation.
+- **Headline fix:** the surface fill used to extend 600 units below the curve and painted over the "For the phone in your hand..." headline (positioned SVG over static text). The fill now ends at the SVG's own bottom edge, so the headline is always visible.
+
+## Known leftovers (intentional until their stage)
+- `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
+- Old sections still use their old layouts, on the new palette.
+- The 375px horizontal overflow, wrong hero alt text and missing meta tags are fixed. Remaining sections still need their own responsive pass in Stage 8.
+
+## Open questions for the owner
+1. Open-source packages: names and links. Store links. What build automation and Firebase use is real.
+2. Real mobile screenshots (Weather App, IndusAyush app). Optional: a better portrait.
+3. Public email and phone. Resume file is current?
+4. Remove the light/dark toggle? Remove the invented "coffee" and "clients" stats? Fix the `yourusername` Interview Simulator link? IndusAyush `.com` or `.in`?
