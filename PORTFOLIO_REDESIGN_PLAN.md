@@ -167,6 +167,14 @@ One continuous orange stroke (`src/components/flow/FlowProvider.tsx`) now runs f
 - Reduced motion: whole line and all content shown statically.
 - Check run: 55 scroll positions on desktop, no element visible before the line tip had reached it; screenshots at tablet and phone.
 
+### Product gallery and archive
+Selected Work and More Projects replaced by an editorial gallery (`ProjectsSection.tsx`, `projects/`) and an archive (`ArchiveSection.tsx`). All text, tech lists and URLs live in `projects/projectsData.ts`; gallery cards show a short summary with the full original description under "About this project".
+- The master orange line continues from Technologies, curves left and settles just above "SELECTED PROJECTS". The label stays hidden until the line has fully arrived; headline and description then follow (milestones sit beyond the line's end, using a short virtual tail in the scroll table). The line is not extended past the intro.
+- Gallery: IndusAyush Mobile (about 60% width, left), UltraClips (portrait crop, right, dropped lower), IndusAyush Web (landscape, information beside it). Tablet reduces the offsets; phones are one column.
+- Each project has its own scroll range: vertical mask on the image with a 4% internal drift, then number and category, masked title, summary, technologies and links, always after the image starts. Hover (pointer devices only): image scale 1.025 and the arrow moves diagonally and turns orange.
+- Archive rows: number, thumbnail, name, summary, technologies, category and links, with drawn dividers and masked names.
+- Imagery: real screenshots for UltraClips, IndusAyush Web and Wikipedia. **No usable screenshots exist** for IndusAyush Mobile, Weather App or the Landing Page, so those show neutral outlined placeholders ("Screenshots to be added"), no invented UI. The unsplash stock photos are gone. Images are lazy-loaded with width/height reserved; the PNGs are not yet recompressed (about 300-450 KB each).
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.

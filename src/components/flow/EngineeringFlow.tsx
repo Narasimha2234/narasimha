@@ -1,3 +1,4 @@
+import ProjectsSection from '@/components/ProjectsSection';
 import AboutSection from '@/components/AboutSection';
 import EcosystemSection from '@/components/EcosystemSection';
 import { FlowProvider } from './FlowProvider';
@@ -7,6 +8,7 @@ const EngineeringFlow = () => (
   <FlowProvider>
     <AboutSection />
     <EcosystemSection />
+    <ProjectsSection />
   </FlowProvider>
 );
 

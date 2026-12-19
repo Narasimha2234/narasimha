@@ -193,17 +193,33 @@ export const FlowProvider = ({ children }: { children: React.ReactNode }) => {
       mark('turnDown');
       const cs = cats as HTMLElement[];
       let prev: V = T3;
-      let sign = 1;
+      let off = 0;
       for (const c of cs) {
         const r = rel(c);
-        const next: V = [XR, (r.top + r.bottom) / 2];
-        if (next[1] > prev[1]) {
-          segs.push(sbend(prev, next, 6 * sign));
+        const y = (r.top + r.bottom) / 2;
+        if (y > prev[1] + 24) {
+          const next: V = [XR + off, y];
+          segs.push(sbend(prev, next, 0));
           prev = next;
-          sign *= -1;
+          off = off === 0 ? -6 : 0;
         }
       }
-      segs.push(sbend(prev, [XR, eco.top], 6 * sign));
+      segs.push(sbend(prev, [XR, eco.top], 0));
+    }
+
+    // Continue the same stroke into the Projects introduction and let it settle at the label.
+    const pl = q('proj-label');
+    if (pl) {
+      const lab = rel(pl);
+      const ex = two ? (rows.left + rows.right) / 2 : XR;
+      const rad = 56;
+      const yT = lab.top - 26;
+      const A: V = [ex, Math.max(yT - rad, eco.top + 40)];
+      const B: V = [ex - rad, yT];
+      const End: V = [lab.left, yT];
+      segs.push(sbend([ex, eco.top], A, 0));
+      segs.push(bez(A, [0, 1], B, [-1, 0]));
+      segs.push(bez(B, [-1, 0], End, [-1, 0]));
     }
 
     return { segs, marks, art, E, two, rel, eco, head, rule, wr, cats: cats as HTMLElement[], descEl, aboutRuleEl, ecoHeadEl, ecoRuleEl };
@@ -236,17 +252,19 @@ export const FlowProvider = ({ children }: { children: React.ReactNode }) => {
     const LturnDown = prefix(g.marks.turnDown);
     path.setAttribute('d', d);
 
-    const n = Math.ceil(len / STEP) + 1;
+    const TAIL = 360; // extra "virtual" length so the Projects intro can reveal after the line settles
+    const n = Math.ceil((len + TAIL) / STEP) + 1;
     const L = new Float32Array(n);
     const ys = new Float32Array(n);
     const ty = new Float32Array(n);
     const artSpan = g.art.h * 0.9;
     const artStart = g.E[1] - artSpan * 0.8;
     for (let i = 0; i < n; i++) {
-      L[i] = Math.min(len, i * STEP);
-      ys[i] = path.getPointAtLength(L[i]).y;
+      L[i] = i * STEP;
+      ys[i] = path.getPointAtLength(Math.min(len, L[i])).y;
       if (L[i] <= L1) ty[i] = artStart + (L[i] / L1) * artSpan;
-      else ty[i] = ty[i - 1] + Math.max(ys[i] - ys[i - 1], 0.12 * STEP);
+      else if (L[i] <= len) ty[i] = ty[i - 1] + Math.max(ys[i] - ys[i - 1], 0.12 * STEP);
+      else ty[i] = ty[i - 1] + STEP * 0.4;
     }
     tab.current = { L, ty, ys };
 
@@ -279,6 +297,9 @@ export const FlowProvider = ({ children }: { children: React.ReactNode }) => {
       }
     });
     m.ecoRule = at(rel(g.ecoRuleEl).top - 30, from);
+    m.projLabel = len - 50;
+    m.projHead = len + 10;
+    m.projDesc = len + 120;
     ms.current = m;
     version.set(version.get() + 1);
   }, [d, version]);
@@ -315,7 +336,7 @@ export const FlowProvider = ({ children }: { children: React.ReactNode }) => {
     return L[lo];
   });
 
-  const dashOffset = useTransform(drawn, (v) => total - v);
+  const dashOffset = useTransform(drawn, (v) => Math.max(0, total - v));
   const tip = useTransform(drawn, (v) => (v > 0.5 ? 1 : 0));
 
   const flow = useMemo<Flow>(() => ({ active: safe, drawn, version, ms }), [safe, drawn, version]);
