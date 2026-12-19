@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, motionValue, useInView, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { Fly } from '@/components/primitives/Hover';
+import { Fly, Roll } from '@/components/primitives/Hover';
 import { Container } from '@/components/primitives/Container';
 import { useStairEnd } from '@/components/experience/stairEnd';
 import { certifications, education, type Certification } from '@/components/education/educationData';
@@ -106,7 +106,9 @@ const CertRow = ({ c, i, open, safe }: { c: Certification; i: number; open: bool
               rel="noopener noreferrer"
               className="tap hover-host inline-flex items-center gap-1.5 text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
-              <span className="ul-draw">Certificate</span>
+              <span className="ul-draw">
+                <Roll>Certificate</Roll>
+              </span>
               <span className="sr-only"> for {c.name}</span>
               <Fly />
             </a>

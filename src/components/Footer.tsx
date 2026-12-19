@@ -1,3 +1,4 @@
+import { Roll } from '@/components/primitives/Hover';
 import { Container } from '@/components/primitives/Container';
 
 const Footer = () => (
@@ -21,7 +22,9 @@ const Footer = () => (
           }}
           className="tap hover-host inline-flex items-center text-cream-soft transition-colors duration-ui hover:text-foreground"
         >
-          <span className="ul-draw">Back to top</span>
+          <span className="ul-draw">
+            <Roll>Back to top</Roll>
+          </span>
         </a>
       </div>
     </Container>

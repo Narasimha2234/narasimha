@@ -116,7 +116,9 @@ const ContactSection = () => {
                         href={c.href}
                         className="tap hover-host inline-flex items-center transition-colors duration-ui hover:text-foreground"
                       >
-                        <span className="ul-draw">{c.value}</span>
+                        <span className="ul-draw">
+                          <Roll>{c.value}</Roll>
+                        </span>
                       </a>
                     ) : (
                       c.value
@@ -135,7 +137,9 @@ const ContactSection = () => {
                     rel="noopener noreferrer"
                     className="tap hover-host inline-flex items-center gap-1.5 text-small text-cream-soft transition-colors duration-ui hover:text-foreground"
                   >
-                    <span className="ul-draw">{s.label}</span>
+                    <span className="ul-draw">
+                      <Roll>{s.label}</Roll>
+                    </span>
                     <Fly className="h-3.5 w-3.5" />
                   </a>
                 </li>

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useTransform } from 'framer-motion';
-import { Fly } from '@/components/primitives/Hover';
+import { Fly, Roll } from '@/components/primitives/Hover';
 import { cn } from '@/lib/utils';
 import { useMotionSafe, useScrub } from '@/lib/motion';
 import type { Project } from './projectsData';
@@ -25,9 +25,9 @@ const WallLink = ({ href, label, title }: { href: string; label: string; title: 
     className="tap hover-host relative inline-flex items-center gap-1.5 text-small text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
   >
     <span className="ul-draw">
-      {label}
-      <span className="sr-only"> of {title}</span>
+      <Roll>{label}</Roll>
     </span>
+    <span className="sr-only"> of {title}</span>
     <Arrow />
   </a>
 );

@@ -1,5 +1,5 @@
 import { motion, motionValue, useTransform, type MotionValue } from 'framer-motion';
-import { Fly } from '@/components/primitives/Hover';
+import { Fly, Roll } from '@/components/primitives/Hover';
 import { cn } from '@/lib/utils';
 import { useScrub } from '@/lib/motion';
 import type { Experience } from './experienceData';
@@ -84,7 +84,9 @@ export const ExperienceCard = ({
               rel="noopener noreferrer"
               className="tap hover-host relative mt-2 inline-flex items-center gap-1.5 text-small text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
-              <span className="ul-draw">{l.label}</span>
+              <span className="ul-draw">
+                <Roll>{l.label}</Roll>
+              </span>
               <Fly />
             </a>
           ))}

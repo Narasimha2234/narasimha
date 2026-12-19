@@ -83,7 +83,9 @@ const NavLinks = ({ active, label }: { active: string | null; label: string }) =
       download="Narasimha.pdf"
       className="tap hover-host flex items-center gap-1.5 text-small text-cream-soft transition-colors duration-ui ease-out hover:text-foreground"
     >
-      <span className="ul-draw">Resume</span>
+      <span className="ul-draw">
+        <Roll>Resume</Roll>
+      </span>
     </a>
   </nav>
 );
@@ -175,7 +177,9 @@ const Navigation = () => {
             download="Narasimha.pdf"
             className="tap hover-host inline-flex items-center text-lead text-cream-soft transition-colors duration-ui hover:text-foreground"
           >
-            <span className="ul-draw">Resume</span>
+            <span className="ul-draw">
+              <Roll>Resume</Roll>
+            </span>
           </a>
         </div>
       </SheetContent>
