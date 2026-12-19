@@ -200,6 +200,14 @@ One section (`EducationSection.tsx`, data in `education/educationData.ts`). Labe
 - After arrival: label, masked headline, supporting line, masked year, degree, details; then the foundation stroke draws (about 1.1s); only after it completes does each certification reveal, independently, as it enters the viewport. Reverse scrolling retracts the top block.
 - Verified in browser: desktop transition and sequence, 820 tablet (fixed a clipped year by sizing it to its column), 375 phone, and temporarily 8 certifications (index grew, link appeared only for the entry with a url). Reduced motion not testable in the pane.
 
+### Contact and footer: Orange Eclipse
+All contact content is visible in the charcoal theme on arrival (label THE NEXT CHAPTER, "Let's talk.", diagonal arrow, divider, info and form). As the section scrolls through the viewport, an orange surface rises from the bottom-right, clipped by a curved polygon computed from the section's measured size; the same clip hides the charcoal layer's identity along the boundary, so each element changes colour exactly at the curve. Progress is document scroll (`useScroll` over the section, lightly spring-smoothed), nothing is pinned and it finishes as the section bottom reaches the viewport bottom, before the footer. Reverse scroll reverses it.
+- One real form only. The orange layer is an `aria-hidden`, `inert`, `pointer-events-none` visual copy of the same component, driven by the same state (values, focus caret, submitting), laid out identically (checked: zero offset across 18 elements, identical field and button sizes).
+- Orange theme: cream headline, charcoal period, cream arrow and divider, transparent fields with charcoal underlines, charcoal button with cream text, charcoal small text for contrast.
+- Footer continues the orange with an oversized outlined name; sized by viewport width so it never overflows on phones.
+- Reduced motion: static orange contact theme with the real content, no overlay.
+- Verified in browser: desktop mid-crossing, finished, footer; typing while the curve crosses the form kept focus and value and mirrored in the copy; 820 tablet; 375 phone (no horizontal overflow after fixing the footer name). Not tested: reduced motion, actual submission to Formspree.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.
