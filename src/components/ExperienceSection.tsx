@@ -10,8 +10,9 @@ import { duration, ease, useMotionSafe } from '@/lib/motion';
  * Experience, as a staircase. Heading and canvas are separate layers: the heading
  * stays where it is while the canvas travels. Three presentations:
  *  - camera (tablet, desktop): sticky stage, canvas moves with page scroll;
- *  - swipe (phones): native horizontal swiping between roles;
- *  - stack (reduced motion, or roles too tall for the stage): a plain readable list.
+ *  - stack (phones, reduced motion, or roles too tall for the stage): a vertical
+ *    staircase on ordinary scrolling. Each role steps in a little further and the
+ *    orange line steps down with it, so nothing is hidden behind a sideways swipe.
  */
 
 const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
@@ -68,6 +69,45 @@ class Guard extends Component<{ onFail: () => void; children: ReactNode }, { fai
   }
 }
 
+/** One role in the vertical staircase: a stepped orange line that draws, then the role. */
+const StackItem = ({ e, i, last }: { e: (typeof experiences)[number]; i: number; last: boolean }) => {
+  const safe = useMotionSafe();
+  const step = 'min(1.6rem, 6vw)';
+  const view = { once: true, margin: '0px 0px -12% 0px' } as const;
+  return (
+    <li className="relative" style={{ marginLeft: `calc(${step} * ${i})`, paddingLeft: '1.25rem', paddingBottom: last ? 0 : 'clamp(2.5rem,6vw,4rem)' }}>
+      {/* connector: runs from the previous role's line across to this one */}
+      {i > 0 && (
+        <motion.span
+          aria-hidden="true"
+          className="absolute top-0 h-px origin-left bg-ember"
+          style={{ right: '100%', width: step, marginRight: '-1px' }}
+          initial={safe ? { scaleX: 0 } : false}
+          whileInView={{ scaleX: 1 }}
+          viewport={view}
+          transition={{ duration: duration.reveal, ease: ease.inOut }}
+        />
+      )}
+      <motion.span
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 top-0 w-px origin-top bg-ember"
+        initial={safe ? { scaleY: 0 } : false}
+        whileInView={{ scaleY: 1 }}
+        viewport={view}
+        transition={{ duration: duration.signature, ease: ease.inOut, delay: 0.15 }}
+      />
+      <motion.div
+        initial={safe ? { opacity: 0, y: 16 } : false}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={view}
+        transition={{ duration: duration.reveal, ease: ease.expo, delay: 0.35 }}
+      >
+        <ExperienceCard e={e} i={i} wide={false} />
+      </motion.div>
+    </li>
+  );
+};
+
 const useNarrow = () => {
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   useEffect(() => {
@@ -99,7 +139,7 @@ const ExperienceSection = () => {
     return () => window.removeEventListener('resize', f);
   }, [stack]);
 
-  const mode = !safe || stack || experiences.length < 2 ? 'stack' : narrow ? 'swipe' : 'camera';
+  const mode = !safe || stack || narrow || experiences.length < 2 ? 'stack' : 'camera';
 
   return (
     <section id="experience" aria-labelledby="experience-title" className="border-t border-line">
@@ -107,30 +147,16 @@ const ExperienceSection = () => {
         {mode === 'stack' && (
           <div className="section-y">
             <Heading />
-            <ol className="mt-[clamp(3rem,2rem+4vw,6rem)] space-y-[clamp(3rem,2rem+4vw,5rem)]">
+            <ol className="mt-[clamp(3rem,2rem+4vw,6rem)]">
               {experiences.map((e, i) => (
-                <li
-                  key={`${e.period}-${i}`}
-                  className="border-l border-ember pl-6 md:max-w-[46rem]"
-                  style={{ marginLeft: `min(${i * 4}rem, 12vw)` }}
-                >
-                  <ExperienceCard e={e} i={i} wide={false} />
-                </li>
+                <StackItem key={`${e.period}-${i}`} e={e} i={i} last={i === experiences.length - 1} />
               ))}
             </ol>
           </div>
         )}
-        {mode === 'swipe' && (
-          <Guard onFail={noFit}>
-            <div className="py-[clamp(4rem,3rem+6vw,8rem)]">
-              <Stair mode="swipe" onNoFit={noFit} heading={() => <Heading />} />
-            </div>
-          </Guard>
-        )}
         {mode === 'camera' && (
           <Guard onFail={noFit}>
             <Stair
-              mode="camera"
               onNoFit={noFit}
               heading={() => (
                 <Heading className="shrink-0 pb-6 pt-[clamp(5rem,4rem+4vw,8rem)] lg:w-[32%] lg:self-center lg:pb-0 lg:pr-10 lg:pt-0" />
