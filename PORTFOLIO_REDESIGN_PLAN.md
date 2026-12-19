@@ -178,6 +178,14 @@ Selected Work and More Projects replaced by an editorial gallery (`ProjectsSecti
 ### Gallery reveal revision
 The scroll-scrubbed project reveals were too short to notice, so they are now scroll-triggered and time-based (about 1.25s). Each image has its own directional wipe: IndusAyush Mobile left to right, UltraClips bottom to top, IndusAyush Web horizontally left to right. Image drift and hover image-scaling were removed (hover now only moves the arrow and turns it orange). Information (number and category, masked title, summary, technologies and links) starts only after its image has been triggered and the text is itself in view.
 
+### More Projects: Floating Typography Wall
+Archive rows replaced by a typography wall (`ArchiveSection.tsx`, `projects/WallProject.tsx`). Label MORE PROJECTS, headline "Always building.", "Beyond the featured work." Projects come from the existing archive data (nothing duplicated from Selected Projects); no cards, thumbnails, dividers or badges.
+- Alignment is purely by index: even = left and solid, odd = right and outlined, so any number of projects works. Verified temporarily with 10 projects (then restored): alternation continues and the exit curve follows the real last project.
+- Two orange curves only (1.25px, rounded ends, non-scaling stroke, drawn with `pathLength`): an entrance that draws before the label, and an exit that draws after the final project. Label, headline and supporting text are gated behind the entrance curve's progress.
+- Each project owns its viewport-relative progress (lightly spring-smoothed so wheel notches stay continuous) and is readable before it reaches mid-screen: number and category, title from under a mask, technologies, then only the links that exist.
+- Outlined titles use a stroke painted under a background-coloured fill, which hides the variable font's overlapping-contour marks and lets hover and focus-within fade the fill to solid cream. Links: arrow moves 4px diagonally, thin orange underline, 250ms.
+- Dev note: Tailwind's dev watcher once served a stale stylesheet after new arbitrary classes; touching `src/index.css` regenerated it. A fresh build is unaffected.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.

@@ -1,133 +1,87 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useTransform } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import { MaskedWords } from '@/components/primitives/MaskedWords';
-import { ProjectLinks } from '@/components/projects/ProjectLinks';
-import { archive, type Project } from '@/components/projects/projectsData';
-import { duration, ease, inView, rise, useMotionSafe } from '@/lib/motion';
+import { WallProject } from '@/components/projects/WallProject';
+import { archive } from '@/components/projects/projectsData';
+import { useElementProgress } from '@/components/projects/useSmoothScroll';
+import { lighting, useMotionSafe, useScrub } from '@/lib/motion';
 
 /**
- * The archive: a compact editorial index. Thin neutral dividers draw in, the
- * names rise from under a mask, and the rest fades up, row by row.
+ * More Projects: a floating typography wall. Two orange curves only: one that
+ * draws in before the label (the entrance), and one that draws out after the
+ * final project (the exit). Both sit in the negative space and are measured
+ * from their own place on the page, so the number of projects never matters.
  */
 
-const Thumb = ({ p }: { p: Project }) =>
-  p.image ? (
-    <img
-      src={p.image.src}
-      width={p.image.width}
-      height={p.image.height}
-      alt={`${p.title} screenshot`}
-      loading="lazy"
-      decoding="async"
-      className="aspect-[16/10] w-full rounded-[3px] bg-ink-surface object-cover object-left-top"
-    />
-  ) : (
-    <div aria-hidden="true" className="aspect-[16/10] w-full rounded-[3px] border border-line" />
-  );
+const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
 
-const row = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07 } },
-};
-const maskUp = {
-  hidden: { y: '115%' },
-  show: { y: '0%', transition: { duration: duration.reveal, ease: ease.expo } },
-};
+// Entrance: arrives from the right, gliding left towards the label.
+const IN = 'M1200 6 C 1000 6 930 82 700 82 S 330 24 0 72';
+// Exit: leaves the last project, gliding right on towards the next section.
+const OUT = 'M0 10 C 260 10 380 88 640 88 S 1000 26 1200 92';
+
+const Curve = ({ d, progress, className }: { d: string; progress?: ReturnType<typeof useElementProgress>; className?: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 1200 110" preserveAspectRatio="none" className={className} fill="none">
+    <motion.path
+      d={d}
+      stroke={lighting.emberRgb}
+      strokeWidth={1.25}
+      strokeLinecap="round"
+      vectorEffect="non-scaling-stroke"
+      style={progress ? { pathLength: progress } : undefined}
+    />
+  </svg>
+);
 
 const ArchiveSection = () => {
   const safe = useMotionSafe();
-  const initial = safe ? 'hidden' : false;
+  const introRef = useRef<HTMLDivElement>(null);
+  const exitRef = useRef<HTMLDivElement>(null);
+
+  // One progress for the intro block, one for the exit; the project lines own theirs.
+  const p = useElementProgress(introRef, ['start 92%', 'start 8%']);
+  const curveIn = useScrub(p, 0, 0.36);
+  const label = useScrub(p, 0.4, 0.5);
+  const head = useScrub(p, 0.48, 0.72);
+  const headY = useTransform(head, [0, 1], ['115%', '0%']);
+  const desc = useScrub(p, 0.7, 0.9);
+  const descY = useTransform(desc, [0, 1], [10, 0]);
+
+  const exit = useElementProgress(exitRef, ['start 95%', 'start 50%']);
+  const curveOut = useScrub(exit, 0, 1);
+  const on = <T extends object>(s: T) => (safe ? s : undefined);
 
   return (
-    <section id="archive" aria-labelledby="archive-title" className="section-y border-t border-line">
+    <section id="archive" aria-labelledby="archive-title" className="border-t border-line pt-[clamp(3rem,2rem+4vw,6rem)]">
       <Container>
-        <motion.p
-          initial={initial}
-          whileInView="show"
-          viewport={inView}
-          variants={rise}
-          className="mb-6 text-small tracking-[0.18em] text-cream-muted"
-        >
-          THE ARCHIVE
-        </motion.p>
-        <h2 id="archive-title" className="text-h1 leading-[1.02]">
-          <span className="sr-only">Always building.</span>
-          <span aria-hidden="true">
-            <MaskedWords text="Always building" delay={0.1} />
-            <motion.span
-              className="text-ember"
-              initial={safe ? { opacity: 0 } : false}
-              whileInView={{ opacity: 1 }}
-              viewport={inView}
-              transition={{ delay: 0.7, duration: duration.ui }}
-            >
-              .
+        <div ref={introRef}>
+          <Curve d={IN} progress={safe ? curveIn : undefined} className="block h-[clamp(4.5rem,3rem+6vw,7rem)] w-full" />
+
+          <motion.p
+            style={on({ opacity: label })}
+            className="mb-6 mt-[clamp(1.5rem,1rem+2vw,3rem)] text-small tracking-[0.18em] text-cream-muted"
+          >
+            MORE PROJECTS
+          </motion.p>
+          <h2 id="archive-title" className="overflow-hidden text-h1 leading-[1.02]" style={mask}>
+            <motion.span className="block" style={on({ y: headY })}>
+              Always building<span className="text-ember">.</span>
             </motion.span>
-          </span>
-        </h2>
-        <motion.p
-          initial={initial}
-          whileInView="show"
-          viewport={inView}
-          variants={rise}
-          transition={{ delay: 0.35 }}
-          className="mt-6 max-w-measure text-lead text-cream-soft"
-        >
-          More applications, experiments and digital experiences.
-        </motion.p>
+          </h2>
+          <motion.p style={on({ opacity: desc, y: descY })} className="mt-6 max-w-measure text-lead text-cream-soft">
+            Beyond the featured work.
+          </motion.p>
+        </div>
 
-        <ol className="mt-[clamp(3rem,2rem+4vw,6rem)]">
-          {archive.map((p, i) => (
-            <motion.li
-              key={p.title}
-              initial={initial}
-              whileInView="show"
-              viewport={inView}
-              variants={row}
-              className="relative grid gap-x-[clamp(1.5rem,4vw,5rem)] gap-y-4 py-9 md:grid-cols-12 md:items-center"
-            >
-              <motion.span
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-px origin-left bg-line"
-                variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: duration.signature, ease: ease.inOut } } }}
-              />
-              <motion.div variants={rise} className="flex items-baseline gap-4 md:col-span-3 md:block">
-                <p className="font-mono text-mono text-cream-muted md:mb-4">{String(i + 4).padStart(2, '0')}</p>
-                <div className="w-28 md:w-full md:max-w-[11rem]">
-                  <Thumb p={p} />
-                </div>
-              </motion.div>
-
-              <div className="md:col-span-4">
-                <h3 className="overflow-hidden text-h3" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}>
-                  <motion.span className="block" variants={maskUp}>
-                    {p.title}
-                  </motion.span>
-                </h3>
-                <motion.p variants={rise} className="mt-2 text-cream-soft">
-                  {p.summary}
-                </motion.p>
-              </div>
-
-              <motion.p variants={rise} className="text-small text-cream-muted md:col-span-3">
-                {p.technologies.join(' · ')}
-              </motion.p>
-
-              <motion.div variants={rise} className="md:col-span-2 md:text-right">
-                <p className="text-small tracking-[0.14em] text-cream-muted">{p.category.toUpperCase()}</p>
-                <ProjectLinks p={p} className="mt-1 flex flex-wrap gap-x-5 md:justify-end" />
-              </motion.div>
-            </motion.li>
+        <ol className="mt-[clamp(2rem,1rem+4vw,5rem)]">
+          {archive.map((proj, i) => (
+            <WallProject key={proj.title} p={proj} i={i} />
           ))}
         </ol>
-        <motion.div
-          aria-hidden="true"
-          className="h-px origin-left bg-line"
-          initial={safe ? { scaleX: 0 } : false}
-          whileInView={{ scaleX: 1 }}
-          viewport={inView}
-          transition={{ duration: duration.signature, ease: ease.inOut }}
-        />
+
+        <div ref={exitRef} className="pb-[clamp(2rem,1rem+4vw,5rem)]">
+          <Curve d={OUT} progress={safe ? curveOut : undefined} className="block h-[clamp(4.5rem,3rem+6vw,7rem)] w-full" />
+        </div>
       </Container>
     </section>
   );
