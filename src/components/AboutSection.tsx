@@ -1,17 +1,16 @@
-import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useTransform } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
 import { MaskedWords } from '@/components/primitives/MaskedWords';
 import { FlowLines } from '@/components/illustrations/FlowLines';
-import { duration, ease, inView, rise, stagger, staggerChildren, useMotionSafe } from '@/lib/motion';
+import { useArtProgress, useFlowActive, useFlowReveal } from '@/components/flow/FlowProvider';
+import { duration, inView, rise, useMotionSafe } from '@/lib/motion';
 
 /**
- * About: an engineering philosophy, set as type. Each stage starts when its own
- * element scrolls into view, and plays at a steady pace (like a good page turn),
- * so it works at any scroll speed:
- *   label and headline mask in, the orange line then four neutral lines draw
- *   left to right, the description follows, the divider draws, the three
- *   principles stagger in, and everything rests in its static layout.
+ * About: an engineering philosophy, set as type. The label and headline mask in
+ * when they scroll into view. Everything else is driven by the master orange line
+ * (see FlowProvider): the four neutral lines follow it, then the description, the
+ * divider and the principles appear as it reaches each of them, and the line
+ * carries on into Technologies.
  */
 
 const principles = [
@@ -20,13 +19,29 @@ const principles = [
   { n: '03', title: 'Keep evolving.', text: 'Always learning and refining.' },
 ];
 
-const list = staggerChildren(stagger.loose, 0.1);
+const Principle = ({ i, n, title, text, active }: { i: number; active: boolean } & (typeof principles)[number]) => {
+  const r = useFlowReveal(`p${i}`, 120);
+  const y = useTransform(r, [0, 1], [14, 0]);
+  return (
+    <li data-flow={`pr-${i}`}>
+      <motion.div style={active ? { opacity: r, y } : undefined}>
+        <p className="font-mono text-mono text-cream-muted">{n}</p>
+        <h3 className="mt-4 text-h3">{title}</h3>
+        <p className="mt-2 text-cream-soft">{text}</p>
+      </motion.div>
+    </li>
+  );
+};
 
 const AboutSection = () => {
   const safe = useMotionSafe();
+  const active = useFlowActive();
   const initial = safe ? 'hidden' : false;
-  const art = useRef<SVGSVGElement>(null);
-  const artInView = useInView(art, inView);
+
+  const art = useArtProgress();
+  const desc = useFlowReveal('desc', 120);
+  const descY = useTransform(desc, [0, 1], [14, 0]);
+  const rule = useFlowReveal('aboutRule', 260);
 
   return (
     <section id="about" aria-labelledby="about-title" className="section-y border-t border-line">
@@ -62,54 +77,33 @@ const AboutSection = () => {
 
         <div className="mt-[clamp(3rem,2rem+4vw,6rem)] grid items-center gap-x-[clamp(2rem,6vw,8rem)] gap-y-12 md:grid-cols-12">
           <div className="md:col-span-6">
-            <FlowLines
-              ref={art}
-              play={safe ? artInView : undefined}
-              className="w-full max-w-[34rem]"
-            />
+            <FlowLines progress={active ? art : undefined} className="w-full max-w-[34rem]" />
           </div>
-          <motion.div
-            initial={initial}
-            whileInView="show"
-            viewport={inView}
-            variants={rise}
-            transition={{ delay: 0.7 }}
-            className="max-w-measure space-y-5 md:col-span-5 md:col-start-8"
-          >
-            <p className="text-lead text-foreground">
-              I'm a software engineer who enjoys turning complex problems into simple, reliable
-              digital experiences.
-            </p>
-            <p className="text-lead text-cream-soft">
-              From the first component to the final release, I care about the details.
-            </p>
-          </motion.div>
+          <div data-flow="desc" className="max-w-measure md:col-span-5 md:col-start-8">
+            <motion.div style={active ? { opacity: desc, y: descY } : undefined} className="space-y-5">
+              <p className="text-lead text-foreground">
+                I'm a software engineer who enjoys turning complex problems into simple, reliable
+                digital experiences.
+              </p>
+              <p className="text-lead text-cream-soft">
+                From the first component to the final release, I care about the details.
+              </p>
+            </motion.div>
+          </div>
         </div>
 
         <motion.div
           aria-hidden="true"
+          data-flow="about-rule"
           className="mt-[clamp(4rem,3rem+5vw,8rem)] h-px origin-left bg-line"
-          initial={safe ? { scaleX: 0 } : false}
-          whileInView={{ scaleX: 1 }}
-          viewport={inView}
-          transition={{ duration: duration.signature, ease: ease.inOut }}
+          style={active ? { scaleX: rule } : undefined}
         />
 
-        <motion.ol
-          initial={initial}
-          whileInView="show"
-          viewport={inView}
-          variants={list}
-          className="grid gap-12 pt-[clamp(2.5rem,2rem+3vw,4.5rem)] md:grid-cols-3 md:gap-x-[clamp(2rem,5vw,6rem)]"
-        >
-          {principles.map((it) => (
-            <motion.li key={it.n} variants={rise}>
-              <p className="font-mono text-mono text-cream-muted">{it.n}</p>
-              <h3 className="mt-4 text-h3">{it.title}</h3>
-              <p className="mt-2 text-cream-soft">{it.text}</p>
-            </motion.li>
+        <ol className="grid gap-12 pt-[clamp(2.5rem,2rem+3vw,4.5rem)] md:grid-cols-3 md:gap-x-[clamp(2rem,5vw,6rem)]">
+          {principles.map((p, i) => (
+            <Principle key={p.n} i={i} active={active} {...p} />
           ))}
-        </motion.ol>
+        </ol>
       </Container>
     </section>
   );

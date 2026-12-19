@@ -2,8 +2,7 @@ import { SkipLink } from '@/components/primitives/SkipLink';
 import Navigation from '@/components/Navigation';
 import HeroSection from '@/components/HeroSection';
 import ExpertiseSection from '@/components/ExpertiseSection';
-import AboutSection from '@/components/AboutSection';
-import SkillsSection from '@/components/SkillsSection';
+import EngineeringFlow from '@/components/flow/EngineeringFlow';
 import ProjectsSection from '@/components/ProjectsSection';
 import ExperienceSection from '@/components/ExperienceSection';
 import EducationSection from '@/components/EducationSection';
@@ -21,8 +20,7 @@ const Index = () => {
           <HeroSection />
           <ExpertiseSection />
         </div>
-        <AboutSection />
-        <SkillsSection />
+        <EngineeringFlow />
         <ProjectsSection />
         <ExperienceSection />
         <EducationSection />

@@ -159,6 +159,14 @@ The scroll-scrubbed headline and line animations were hard to perceive (they onl
 - About: orange line draws first (about 1.9s), the four neutral lines follow in sequence, description fades up, divider draws, principles stagger in.
 - Expertise drawings stay scroll-scrubbed with the Eclipse. Reduced motion renders everything in its final state.
 
+### Master line: About into Technologies
+One continuous orange stroke (`src/components/flow/FlowProvider.tsx`) now runs from the About drawing, down past the description and principles, through the Technologies headline, down the centre gutter and ends on the closing rule. Skills was replaced by the Technologies section (`EcosystemSection.tsx`, six groups from the tools already on the old portfolio).
+- The path is built from the live layout (DOM markers), measured with `getTotalLength()`, and sampled into a monotonic scroll-to-length table. Fast scrolling and reversing therefore always agree with the line.
+- Every reveal (neutral lines, description, divider, principles, Technologies label and headline, each category's number, masked heading and list, closing rule) is a function of the drawn length versus a path milestone. Nothing has its own viewport trigger or delay. Reverse scrolling retracts content as the line retracts past its milestone.
+- Desktop and tablet route the line right then down the centre gutter between the columns; phones run it down the right edge. Milestones are rebuilt on resize and font load.
+- Reduced motion: whole line and all content shown statically.
+- Check run: 55 scroll positions on desktop, no element visible before the line tip had reached it; screenshots at tablet and phone.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.
