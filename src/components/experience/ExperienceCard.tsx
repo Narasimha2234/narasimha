@@ -43,7 +43,7 @@ export const ExperienceCard = ({
           style={live ? { opacity: num } : undefined}
           className="font-medium leading-none text-background [-webkit-text-stroke:2px_hsl(var(--cream))] [paint-order:stroke_fill]"
         >
-          <span style={{ fontSize: 'clamp(3.25rem, 2rem + 4vw, 6rem)', letterSpacing: '-0.04em' }}>
+          <span style={{ fontSize: 'clamp(2.5rem, 1.6rem + 2.6vw, 4rem)', letterSpacing: '-0.04em' }}>
             {String(i + 1).padStart(2, '0')}
           </span>
         </motion.p>

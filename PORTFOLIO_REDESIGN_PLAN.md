@@ -207,6 +207,9 @@ First version (full orange flood, oversized type) was rejected as too big and no
 - Reduced motion: the disc is static (no scroll transform).
 - Verified in browser: desktop mid-scroll and final, 820 tablet, 375 phone (no overflow), typing keeps focus. Not tested: reduced motion, a real Formspree submission.
 
+### Compact pass (whole site except Hero)
+User feedback: every section except the Hero felt long, with oversized type. Shrunk the shared scale in `index.css` (display 11 to 6.25rem max, h1 5.5 to 3.75, h2 3.5 to 2.375, h3 2 to 1.5, lead 1.5 to 1.1875) and `--section-y` (10 to 6.5rem max); scaled all section margin, padding and gap clamps by 0.65; trimmed the outlined years (Education, Experience) and the More Projects wall titles; tightened the staircase scroll timeline (intro 0.4vh, dwell 0.35vh, moves 0.45 to 0.9vh). The Hero's `text-lead` and `text-h3` lines are pinned to their old sizes so the Hero is unchanged. Desktop page height 14,000px to 11,370px (about 19% shorter). Removed the unused `ui/blocks/*` (CircularGallery, GooeyNav, Stack; no references).
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.

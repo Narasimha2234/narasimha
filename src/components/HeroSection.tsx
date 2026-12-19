@@ -74,7 +74,7 @@ const HeroSection = () => {
           className="[container-type:inline-size]"
         >
           <motion.div initial={hidden} animate="show" variants={nameStagger}>
-            <motion.p variants={rise} className="mb-[clamp(0.75rem,2.5cqi,1.75rem)] text-lead text-cream-soft">
+            <motion.p variants={rise} className="mb-[clamp(0.75rem,2.5cqi,1.75rem)] text-[clamp(1.125rem,1.02rem+0.5vw,1.5rem)] leading-[1.5] text-cream-soft">
               Hello, I'm
             </motion.p>
 
@@ -107,7 +107,7 @@ const HeroSection = () => {
 
             <div className="mt-[clamp(1.75rem,4.5cqi,3.5rem)]">
               <div className="overflow-hidden" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}>
-                <motion.p variants={maskLine} className="text-h3 font-normal text-foreground">
+                <motion.p variants={maskLine} className="text-[clamp(1.375rem,1.1rem+1vw,2rem)] font-normal leading-[1.15] tracking-[-0.03em] text-foreground">
                   Mobile App &amp; Web Developer
                 </motion.p>
               </div>

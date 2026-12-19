@@ -108,7 +108,7 @@ const ExpertiseSection = () => {
       <section
         id="expertise"
         aria-labelledby="expertise-title"
-        className="pb-[clamp(6rem,3rem+10vw,12rem)] pt-[clamp(3rem,2rem+5vw,7rem)]"
+        className="pb-[clamp(3.9rem,1.95rem+6.5vw,7.8rem)] pt-[clamp(1.95rem,1.3rem+3.25vw,4.55rem)]"
         style={{
           background:
             'linear-gradient(180deg, hsl(var(--ink-raised)) 0%, hsl(var(--ink-raised)) 72%, hsl(var(--ink)) 100%)',
@@ -119,7 +119,7 @@ const ExpertiseSection = () => {
             <MaskedWords text="For the phone in your hand and the browser in front of you." gap={0.045} />
           </h2>
 
-          <div className="mt-[clamp(4rem,3rem+6vw,9rem)] grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-20 md:grid-cols-12">
+          <div className="mt-[clamp(2.6rem,1.95rem+3.9vw,5.85rem)] grid gap-x-[clamp(1.3rem,3.9vw,5.2rem)] gap-y-20 md:grid-cols-12">
             <Assembly
               safe={safe}
               className="md:col-span-5"
@@ -142,7 +142,7 @@ const ExpertiseSection = () => {
 
             <Assembly
               safe={safe}
-              className="md:col-span-5 md:col-start-8 md:mt-[clamp(4rem,8vw,9rem)]"
+              className="md:col-span-5 md:col-start-8 md:mt-[clamp(2.6rem,5.2vw,5.85rem)]"
               illustration={(p) => <ViewportWide progress={p} className="h-[clamp(7rem,5rem+6vw,10rem)] w-auto" />}
             >
               {(reveal) => (

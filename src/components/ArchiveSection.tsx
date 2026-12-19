@@ -52,14 +52,14 @@ const ArchiveSection = () => {
   const on = <T extends object>(s: T) => (safe ? s : undefined);
 
   return (
-    <section id="archive" aria-labelledby="archive-title" className="border-t border-line pt-[clamp(3rem,2rem+4vw,6rem)]">
+    <section id="archive" aria-labelledby="archive-title" className="border-t border-line pt-[clamp(1.95rem,1.3rem+2.6vw,3.9rem)]">
       <Container>
         <div ref={introRef}>
           <Curve d={IN} progress={safe ? curveIn : undefined} className="block h-[clamp(4.5rem,3rem+6vw,7rem)] w-full" />
 
           <motion.p
             style={on({ opacity: label })}
-            className="mb-6 mt-[clamp(1.5rem,1rem+2vw,3rem)] text-small tracking-[0.18em] text-cream-muted"
+            className="mb-6 mt-[clamp(0.98rem,0.65rem+1.3vw,1.95rem)] text-small tracking-[0.18em] text-cream-muted"
           >
             MORE PROJECTS
           </motion.p>
@@ -73,13 +73,13 @@ const ArchiveSection = () => {
           </motion.p>
         </div>
 
-        <ol className="mt-[clamp(2rem,1rem+4vw,5rem)]">
+        <ol className="mt-[clamp(1.3rem,0.65rem+2.6vw,3.25rem)]">
           {archive.map((proj, i) => (
             <WallProject key={proj.title} p={proj} i={i} />
           ))}
         </ol>
 
-        <div ref={exitRef} className="pb-[clamp(2rem,1rem+4vw,5rem)]">
+        <div ref={exitRef} className="pb-[clamp(1.3rem,0.65rem+2.6vw,3.25rem)]">
           <Curve d={OUT} progress={safe ? curveOut : undefined} className="block h-[clamp(4.5rem,3rem+6vw,7rem)] w-full" />
         </div>
       </Container>

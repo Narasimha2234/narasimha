@@ -79,8 +79,8 @@ export function computeStairs(o: { W: number; heights: number[]; sw: number; sh:
   });
 
   // scroll timeline
-  const intro = Math.round(vh * 0.55);
-  const dwell = Math.round(vh * 0.5);
+  const intro = Math.round(vh * 0.4);
+  const dwell = Math.round(vh * 0.35);
   const camStops = [0, intro];
   const camX = [cx[0], cx[0]];
   const camY = [cy[0], cy[0]];
@@ -100,7 +100,7 @@ export function computeStairs(o: { W: number; heights: number[]; sw: number; sh:
 
   for (let i = 0; i < n - 1; i++) {
     const dist = Math.hypot(cx[i + 1] - cx[i], cy[i + 1] - cy[i]);
-    const m = Math.round(clamp(dist * 0.9, vh * 0.6, vh * 1.3));
+    const m = Math.round(clamp(dist * 0.7, vh * 0.45, vh * 0.9));
     const ms = t;
     const me = t + m;
     draw.stops.push(ms + 0.62 * m);

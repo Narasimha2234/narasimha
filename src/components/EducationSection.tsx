@@ -93,7 +93,7 @@ const CertRow = ({ c, i, open, safe }: { c: Certification; i: number; open: bool
         animate={safe ? { scaleX: go ? 1 : 0 } : undefined}
         transition={{ duration: duration.signature, ease: ease.inOut }}
       />
-      <Rise go={go} safe={safe} delay={0.15} className="grid grid-cols-[2.25rem_1fr] gap-x-2 gap-y-1 md:grid-cols-12 md:items-baseline md:gap-x-[clamp(1.5rem,4vw,5rem)]">
+      <Rise go={go} safe={safe} delay={0.15} className="grid grid-cols-[2.25rem_1fr] gap-x-2 gap-y-1 md:grid-cols-12 md:items-baseline md:gap-x-[clamp(0.98rem,2.6vw,3.25rem)]">
         <p className="font-mono text-mono text-ember md:col-span-1">{String(i + 1).padStart(2, '0')}</p>
         <p className="text-lead md:col-span-5">{c.name}</p>
         <p className="col-start-2 text-cream-soft md:col-span-3 md:col-start-auto">{c.issuer}</p>
@@ -220,12 +220,12 @@ const EducationSection = () => {
         </Rise>
 
         {/* Academic foundation */}
-        <div className="mt-[clamp(3.5rem,2.5rem+5vw,8rem)] grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-10 md:grid-cols-12">
+        <div className="mt-[clamp(2.27rem,1.62rem+3.25vw,5.2rem)] grid gap-x-[clamp(1.3rem,3.9vw,5.2rem)] gap-y-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <Unfold go={go} safe={safe} delay={0.7} as="p" className="block">
               <span
                 aria-hidden="true"
-                className="text-[min(27vw,8rem)] font-semibold leading-[0.9] tracking-[-0.05em] text-background [-webkit-text-stroke:2.5px_hsl(var(--cream))] [paint-order:stroke_fill] md:text-[clamp(4rem,2rem+9vw,13rem)]"
+                className="text-[min(22vw,5.5rem)] font-semibold leading-[0.9] tracking-[-0.05em] text-background [-webkit-text-stroke:2.5px_hsl(var(--cream))] [paint-order:stroke_fill] md:text-[clamp(3.5rem,1.5rem+6vw,8rem)]"
               >
                 {education.to}
               </span>
@@ -260,7 +260,7 @@ const EducationSection = () => {
         {/* Foundation stroke */}
         <motion.div
           aria-hidden="true"
-          className="mt-[clamp(3.5rem,2.5rem+5vw,7rem)] h-px origin-left bg-ember"
+          className="mt-[clamp(2.27rem,1.62rem+3.25vw,4.55rem)] h-px origin-left bg-ember"
           initial={safe ? { scaleX: 0 } : false}
           animate={safe ? { scaleX: go ? 1 : 0 } : undefined}
           transition={go ? { duration: 1.1, ease: ease.inOut, delay: 1.5 } : { duration: 0.3 }}

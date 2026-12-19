@@ -64,7 +64,7 @@ export const WallProject = ({ p, i }: { p: Project; i: number }) => {
         ref={ref}
         aria-labelledby={`wall-${i}`}
         className={cn(
-          'group flex flex-col py-[clamp(2.25rem,1.25rem+4.5vw,6rem)]',
+          'group flex flex-col py-[clamp(1.46rem,0.81rem+2.93vw,3.9rem)]',
           right ? 'items-end text-right' : 'items-start text-left'
         )}
       >
@@ -80,7 +80,7 @@ export const WallProject = ({ p, i }: { p: Project; i: number }) => {
           id={`wall-${i}`}
           className="mt-3 max-w-[16ch] overflow-hidden sm:max-w-[20ch] md:max-w-[22ch]"
           style={{
-            fontSize: 'clamp(2.5rem, 1.1rem + 6.4vw, 8.25rem)',
+            fontSize: 'clamp(2rem, 1rem + 4vw, 5.25rem)',
             lineHeight: 0.98,
             letterSpacing: '-0.035em',
             paddingBlock: '0.08em',
