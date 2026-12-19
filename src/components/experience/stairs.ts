@@ -14,6 +14,8 @@ export type Stairs = {
   plY: number[];
   worldW: number;
   worldH: number;
+  /** x where the final platform ends */
+  xEnd: number;
   d: string;
   total: number;
   needH: number;
@@ -124,6 +126,7 @@ export function computeStairs(o: { W: number; heights: number[]; sw: number; sh:
     plY,
     worldW,
     worldH,
+    xEnd: xr[n - 1],
     d,
     total,
     needH: Math.max(...heights) + PAD_TOP + PAD_BOT,

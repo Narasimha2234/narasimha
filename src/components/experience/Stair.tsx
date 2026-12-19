@@ -4,6 +4,7 @@ import { lighting } from '@/lib/motion';
 import { ExperienceCard } from './ExperienceCard';
 import { experiences } from './experienceData';
 import { computeStairs, pw, type Stairs } from './stairs';
+import { setStairEnd } from './stairEnd';
 
 /**
  * The staircase canvas (tablet and desktop).
@@ -70,6 +71,17 @@ export const Stair = ({ heading, onNoFit }: Props) => {
     version.set(version.get() + 1);
     if (g && g.needH > stage.h) onNoFit();
   }, [g, stage.h, version, onNoFit]);
+
+  // Tell the next section where the final platform really ends on screen.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!g || !el || !el.parentElement) return;
+    const st = el.getBoundingClientRect();
+    const off = st.top - el.parentElement.getBoundingClientRect().top;
+    const endY = off + g.plY[n - 1] - g.cy[n - 1];
+    const up = Math.max(0, vh - endY);
+    setStairEnd({ x: st.left + g.xEnd - g.cx[n - 1], up, read: Math.min(0.9 * vh, Math.max(0.5 * vh, vh - up)) });
+  }, [g, vh, stage.w, stage.h]);
 
   /* ---- camera (page scroll) ---- */
   const { scrollY } = useScroll();

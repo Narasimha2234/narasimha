@@ -4,6 +4,7 @@ import { Container } from '@/components/primitives/Container';
 import { ExperienceCard } from '@/components/experience/ExperienceCard';
 import { Stair } from '@/components/experience/Stair';
 import { experiences } from '@/components/experience/experienceData';
+import { setStairEnd } from '@/components/experience/stairEnd';
 import { duration, ease, useMotionSafe } from '@/lib/motion';
 
 /**
@@ -139,10 +140,29 @@ const ExperienceSection = () => {
     return () => window.removeEventListener('resize', f);
   }, [stack]);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const mode = !safe || stack || narrow || experiences.length < 2 ? 'stack' : 'camera';
 
+  // List layout: the line leaves from the bottom of the last role's vertical line.
+  useEffect(() => {
+    if (mode !== 'stack') return;
+    const sec = sectionRef.current;
+    if (!sec) return;
+    const measure = () => {
+      const items = sec.querySelectorAll('ol > li');
+      const last = items[items.length - 1];
+      if (!last) return;
+      const li = last.getBoundingClientRect();
+      setStairEnd({ x: li.left + 0.5, up: Math.max(0, sec.getBoundingClientRect().bottom - li.bottom), read: window.innerHeight * 0.8 });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(sec);
+    return () => ro.disconnect();
+  }, [mode]);
+
   return (
-    <section id="experience" aria-labelledby="experience-title" className="border-t border-line">
+    <section ref={sectionRef} id="experience" aria-labelledby="experience-title" className="border-t border-line">
       <Container>
         {mode === 'stack' && (
           <div className="section-y">

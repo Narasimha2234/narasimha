@@ -194,6 +194,12 @@ Replaced the image-and-list layout (Unsplash photos removed). Data lives in `exp
 - Stack mode (also used for reduced motion, a single role, or roles too tall for the stage): the same vertical staircase, shown statically when motion is reduced. An error boundary also drops to this if the staircase fails.
 - Verified in browser: 1440 desktop (start, mid-move, final role fully visible just before release), 820 tablet, 375 phone, and temporarily 5 roles (scroll length grew to about 5700px, last role fully inside) and 1 role (no sticky). Reduced motion not testable in the pane.
 
+### Education and certifications: The Foundation
+One section (`EducationSection.tsx`, data in `education/educationData.ts`). Label EDUCATION & CERTIFICATIONS, headline "Built on foundations.", an asymmetric academic block (outlined 2023, 2020 — 2023, GRADUATED; ACADEMIC FOUNDATION, degree, field, school, location, GPA 7.6 / 10), an orange foundation stroke, and a CONTINUOUS LEARNING / CERTIFICATIONS index. No cards, icons or images. Certification rows only show a "Certificate" link when an entry has a real `url` (none do today).
+- Transition: the Experience section publishes where its final step really ends (`experience/stairEnd.ts`: the end of the last platform in the sticky layout, or the bottom of the last vertical line in the phone list). Education continues that stroke with straight segments (down, across, down to the label), drawn with scroll. Nothing reveals until it arrives; if the end point cannot be measured, content shows after 1.5s.
+- After arrival: label, masked headline, supporting line, masked year, degree, details; then the foundation stroke draws (about 1.1s); only after it completes does each certification reveal, independently, as it enters the viewport. Reverse scrolling retracts the top block.
+- Verified in browser: desktop transition and sequence, 820 tablet (fixed a clipped year by sizing it to its column), 375 phone, and temporarily 8 certifications (index grew, link appeared only for the entry with a url). Reduced motion not testable in the pane.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.
