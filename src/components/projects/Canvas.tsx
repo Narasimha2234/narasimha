@@ -1,26 +1,22 @@
-import { motion, type MotionStyle } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { Project } from './projectsData';
 
 /**
  * A product canvas: the real screenshot at its own proportions when we have one,
  * otherwise a restrained neutral placeholder (no invented interface).
- * Hover (pointer devices only): the screenshot eases up by ~2.5%.
  */
 export const Canvas = ({
   p,
   className,
   position = 'center',
-  drift,
 }: {
   p: Project;
   className?: string;
   position?: string;
-  drift?: MotionStyle;
 }) => (
   <div className={cn('relative overflow-hidden rounded-[3px] bg-ink-surface', className)}>
     {p.image ? (
-      <motion.div className="absolute inset-x-0 top-0 h-[104%]" style={drift}>
+      <div className="absolute inset-0">
         <img
           src={p.image.src}
           width={p.image.width}
@@ -29,9 +25,9 @@ export const Canvas = ({
           loading="lazy"
           decoding="async"
           style={{ objectPosition: position }}
-          className="h-full w-full object-cover transition-transform duration-signature ease-expo motion-reduce:transition-none [@media(hover:hover)]:group-hover/proj:scale-[1.025]"
+          className="h-full w-full object-cover "
         />
-      </motion.div>
+      </div>
     ) : (
       <Placeholder />
     )}

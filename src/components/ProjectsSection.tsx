@@ -64,6 +64,7 @@ const ProjectsSection = () => {
             <FeaturedProject
               p={mobile}
               n="01"
+              reveal="right"
               className="md:col-span-7"
               canvasClass="aspect-[4/3]"
               infoClass="mt-8"
@@ -71,7 +72,7 @@ const ProjectsSection = () => {
             <FeaturedProject
               p={ultra}
               n="02"
-              lag={0.06}
+              reveal="up"
               className="md:col-span-5 md:col-start-8 md:mt-[clamp(4rem,10vw,11rem)] lg:col-span-4 lg:col-start-9"
               canvasClass="aspect-[4/5]"
               position="76% 50%"
@@ -80,6 +81,7 @@ const ProjectsSection = () => {
             <FeaturedProject
               p={web}
               n="03"
+              reveal="right"
               className="grid gap-y-8 md:col-span-12 md:mt-[clamp(0rem,3vw,3rem)] lg:grid-cols-12 lg:gap-x-[clamp(2rem,5vw,6rem)] lg:items-end"
               imageClass="lg:order-2 lg:col-span-8"
               canvasClass="aspect-[1897/874]"

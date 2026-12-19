@@ -175,6 +175,9 @@ Selected Work and More Projects replaced by an editorial gallery (`ProjectsSecti
 - Archive rows: number, thumbnail, name, summary, technologies, category and links, with drawn dividers and masked names.
 - Imagery: real screenshots for UltraClips, IndusAyush Web and Wikipedia. **No usable screenshots exist** for IndusAyush Mobile, Weather App or the Landing Page, so those show neutral outlined placeholders ("Screenshots to be added"), no invented UI. The unsplash stock photos are gone. Images are lazy-loaded with width/height reserved; the PNGs are not yet recompressed (about 300-450 KB each).
 
+### Gallery reveal revision
+The scroll-scrubbed project reveals were too short to notice, so they are now scroll-triggered and time-based (about 1.25s). Each image has its own directional wipe: IndusAyush Mobile left to right, UltraClips bottom to top, IndusAyush Web horizontally left to right. Image drift and hover image-scaling were removed (hover now only moves the arrow and turns it orange). Information (number and category, masked title, summary, technologies and links) starts only after its image has been triggered and the text is itself in view.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.
