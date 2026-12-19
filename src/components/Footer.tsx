@@ -19,9 +19,9 @@ const Footer = () => (
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="tap inline-flex items-center text-cream-soft transition-colors duration-micro hover:text-foreground"
+          className="tap hover-host inline-flex items-center text-cream-soft transition-colors duration-ui hover:text-foreground"
         >
-          Back to top
+          <span className="ul-draw">Back to top</span>
         </a>
       </div>
     </Container>

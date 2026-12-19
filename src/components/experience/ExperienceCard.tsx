@@ -1,5 +1,5 @@
 import { motion, motionValue, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { Fly } from '@/components/primitives/Hover';
 import { cn } from '@/lib/utils';
 import { useScrub } from '@/lib/motion';
 import type { Experience } from './experienceData';
@@ -82,13 +82,10 @@ export const ExperienceCard = ({
               href={l.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="tap group/link relative mt-2 inline-flex items-center gap-1 text-small text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="tap hover-host relative mt-2 inline-flex items-center gap-1.5 text-small text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
-              <span className="relative">
-                {l.label}
-                <span aria-hidden="true" className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-ember transition-transform duration-[250ms] ease-expo group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 motion-reduce:transition-none" />
-              </span>
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform duration-[250ms] ease-expo group-hover/link:-translate-y-1 group-hover/link:translate-x-1 motion-reduce:transition-none" />
+              <span className="ul-draw">{l.label}</span>
+              <Fly />
             </a>
           ))}
         </motion.div>

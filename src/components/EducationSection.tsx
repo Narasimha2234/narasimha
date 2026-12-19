@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, motionValue, useInView, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { Fly } from '@/components/primitives/Hover';
 import { Container } from '@/components/primitives/Container';
 import { useStairEnd } from '@/components/experience/stairEnd';
 import { certifications, education, type Certification } from '@/components/education/educationData';
@@ -104,11 +104,11 @@ const CertRow = ({ c, i, open, safe }: { c: Certification; i: number; open: bool
               href={c.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="tap group/link inline-flex items-center gap-1 text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="tap hover-host inline-flex items-center gap-1.5 text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
-              <span className="underline decoration-line underline-offset-[6px] group-hover/link:decoration-ember">Certificate</span>
+              <span className="ul-draw">Certificate</span>
               <span className="sr-only"> for {c.name}</span>
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform duration-[250ms] ease-expo group-hover/link:-translate-y-1 group-hover/link:translate-x-1" />
+              <Fly />
             </a>
           )}
         </div>

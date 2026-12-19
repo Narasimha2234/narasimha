@@ -1,3 +1,4 @@
+import { Roll } from '@/components/primitives/Hover';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -60,12 +61,11 @@ const NavLinks = ({ active, label }: { active: string | null; label: string }) =
               href={l.href}
               aria-current={isActive ? 'true' : undefined}
               className={cn(
-                'tap relative flex items-center text-small transition-colors duration-micro ease-out hover:text-foreground',
-                'after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-cream/40 after:transition-transform after:duration-ui after:ease-expo hover:after:scale-x-100 motion-reduce:after:transition-none',
-                isActive ? 'text-foreground after:hidden' : 'text-cream-soft'
+                'tap hover-host relative flex items-center text-small transition-colors duration-ui ease-out hover:text-foreground',
+                isActive ? 'text-foreground' : 'text-cream-soft'
               )}
             >
-              {l.label}
+              <Roll>{l.label}</Roll>
             </a>
             {isActive && (
               <motion.span
@@ -81,9 +81,9 @@ const NavLinks = ({ active, label }: { active: string | null; label: string }) =
     <a
       href={resumePdf}
       download="Narasimha.pdf"
-      className="tap flex items-center text-small text-cream-soft underline decoration-line underline-offset-[6px] transition-colors duration-micro ease-out hover:text-foreground hover:decoration-ember"
+      className="tap hover-host flex items-center gap-1.5 text-small text-cream-soft transition-colors duration-ui ease-out hover:text-foreground"
     >
-      Resume
+      <span className="ul-draw">Resume</span>
     </a>
   </nav>
 );
@@ -159,7 +159,7 @@ const Navigation = () => {
                   onClick={goTo(l.href)}
                   aria-current={active === l.href ? 'true' : undefined}
                   className={cn(
-                    'block py-2 text-h2 transition-colors duration-micro',
+                    'block py-2 text-h2 transition-[color,transform] duration-ui ease-expo hover:translate-x-2',
                     active === l.href ? 'text-foreground' : 'text-cream-soft hover:text-foreground'
                   )}
                 >
@@ -173,9 +173,9 @@ const Navigation = () => {
           <a
             href={resumePdf}
             download="Narasimha.pdf"
-            className="tap inline-flex items-center text-lead text-cream-soft underline decoration-line underline-offset-[6px] hover:text-foreground"
+            className="tap hover-host inline-flex items-center text-lead text-cream-soft transition-colors duration-ui hover:text-foreground"
           >
-            Resume
+            <span className="ul-draw">Resume</span>
           </a>
         </div>
       </SheetContent>

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { Fly } from '@/components/primitives/Hover';
 import { cn } from '@/lib/utils';
 import { useMotionSafe, useScrub } from '@/lib/motion';
 import type { Project } from './projectsData';
@@ -15,27 +15,18 @@ import { useElementProgress } from './useSmoothScroll';
  * then links (only those that exist).
  */
 
-const Arrow = () => (
-  <ArrowUpRight
-    aria-hidden="true"
-    className="h-4 w-4 transition-transform duration-[250ms] ease-expo group-hover/link:-translate-y-1 group-hover/link:translate-x-1 group-focus-visible/link:-translate-y-1 group-focus-visible/link:translate-x-1 motion-reduce:transition-none"
-  />
-);
+const Arrow = () => <Fly />;
 
 const WallLink = ({ href, label, title }: { href: string; label: string; title: string }) => (
   <a
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className="tap group/link relative inline-flex items-center gap-1 text-small text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+    className="tap hover-host relative inline-flex items-center gap-1.5 text-small text-cream outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
   >
-    <span className="relative">
+    <span className="ul-draw">
       {label}
       <span className="sr-only"> of {title}</span>
-      <span
-        aria-hidden="true"
-        className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-ember transition-transform duration-[250ms] ease-expo group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 motion-reduce:transition-none"
-      />
     </span>
     <Arrow />
   </a>

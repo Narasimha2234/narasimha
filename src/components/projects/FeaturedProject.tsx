@@ -107,8 +107,8 @@ export const FeaturedProject = ({
         >
           <p className="mt-6 text-small text-cream-muted">{p.technologies.join(' · ')}</p>
           <details className="mt-5 text-small text-cream-soft">
-            <summary className="tap inline-flex cursor-pointer list-none items-center text-cream underline decoration-line underline-offset-[6px] transition-colors duration-micro hover:decoration-ember [&::-webkit-details-marker]:hidden">
-              About this project
+            <summary className="tap hover-host inline-flex cursor-pointer list-none items-center text-cream transition-colors duration-ui hover:text-foreground [&::-webkit-details-marker]:hidden">
+              <span className="ul-draw">About this project</span>
             </summary>
             <p className="mt-3 max-w-measure">{p.description}</p>
           </details>

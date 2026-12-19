@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { Fly } from '@/components/primitives/Hover';
 import type { Project } from './projectsData';
 
 const TextLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -6,13 +6,10 @@ const TextLink = ({ href, children }: { href: string; children: React.ReactNode 
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className="tap group/link inline-flex items-center gap-1 text-small text-cream underline decoration-line underline-offset-[6px] transition-colors duration-micro hover:decoration-ember"
+    className="tap hover-host inline-flex items-center gap-1.5 text-small text-cream outline-none transition-colors duration-ui hover:text-foreground focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-4 focus-visible:ring-offset-background"
   >
-    {children}
-    <ArrowUpRight
-      aria-hidden="true"
-      className="h-4 w-4 transition-transform duration-ui ease-expo group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 motion-reduce:transition-none"
-    />
+    <span className="ul-draw">{children}</span>
+    <Fly />
   </a>
 );
 

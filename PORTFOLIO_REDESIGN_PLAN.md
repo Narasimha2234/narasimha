@@ -213,6 +213,9 @@ User feedback: every section except the Hero felt long, with oversized type. Shr
 ### Second compact pass and Education render fix
 Feedback: Education rendered late (blank until the entrance line finished, then about 3s to assemble) and the other sections still felt loose compared with Contact. Education now shows as soon as the section is entering view even if the line has not finished (`near` trigger), the line budget is 0.4vh, and the sequence is about 1.5s total; its spacing is tighter. Second 0.75x scale on all section spacing clamps, `--section-y` max 5rem, fixed gaps reduced (About, Technologies, Expertise), Projects images in smaller columns (mobile 6 cols at 16:10, UltraClips 3 cols square, web 7 cols). Desktop page height is now about 10,490px (from 14,000px).
 
+### Hover system
+Replaced the browser underline and 2px arrow nudges with a shared system (`index.css` + `primitives/Hover.tsx`): `.ul-draw` underline that wipes in from the left and leaves to the right (hairline at rest, ember on hover), `Fly` arrow that exits up-right while a second enters from below-left, `Roll` label that rolls up and is replaced, and `.pill` buttons whose ember fill rises from below with a curved top that flattens. All are triggered by `.hover-host` on hover and keyboard focus, use transform only, 600-650ms expo easing, and are disabled under reduced motion (colour changes remain). Applied to the nav (Roll), Resume, contact links, socials, Send message, footer, project links, wall links, experience links, certificate links and "About this project". Mobile menu rows slide 8px on hover.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.

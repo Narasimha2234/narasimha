@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { useForm, ValidationError } from '@formspree/react';
 import { useToast } from '@/hooks/use-toast';
 import { Container } from '@/components/primitives/Container';
 import { useMotionSafe } from '@/lib/motion';
+import { Fly, Roll } from '@/components/primitives/Hover';
 
 const contactInfo = [
   { label: 'Email', value: 'narasimhaodug082@email.com', href: 'mailto:narasimhaodug082@email.com' },
@@ -113,9 +114,9 @@ const ContactSection = () => {
                     {c.href ? (
                       <a
                         href={c.href}
-                        className="tap inline-flex items-center underline decoration-line underline-offset-[6px] transition-colors duration-micro hover:decoration-ember"
+                        className="tap hover-host inline-flex items-center transition-colors duration-ui hover:text-foreground"
                       >
-                        {c.value}
+                        <span className="ul-draw">{c.value}</span>
                       </a>
                     ) : (
                       c.value
@@ -132,10 +133,10 @@ const ContactSection = () => {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tap group inline-flex items-center gap-1 text-small text-cream-soft transition-colors duration-micro hover:text-foreground"
+                    className="tap hover-host inline-flex items-center gap-1.5 text-small text-cream-soft transition-colors duration-ui hover:text-foreground"
                   >
-                    {s.label}
-                    <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-ui ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                    <span className="ul-draw">{s.label}</span>
+                    <Fly className="h-3.5 w-3.5" />
                   </a>
                 </li>
               ))}
@@ -173,9 +174,10 @@ const ContactSection = () => {
                 <button
                   type="submit"
                   disabled={state.submitting}
-                  className="tap inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-6 text-small font-medium text-primary-foreground transition-colors duration-micro hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 max-sm:w-full max-sm:justify-center"
+                  className="tap pill hover-host inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full bg-primary px-6 text-small font-medium text-primary-foreground transition-transform duration-ui active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 max-sm:w-full max-sm:justify-center"
                 >
-                  {state.submitting ? 'Sending…' : (<>Send message <Send aria-hidden="true" className="h-4 w-4" /></>)}
+                  <Roll>{state.submitting ? 'Sending…' : 'Send message'}</Roll>
+                  <Fly icon={Send} />
                 </button>
               </div>
             </form>
