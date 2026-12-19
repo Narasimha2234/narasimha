@@ -73,7 +73,7 @@ const Unfold = ({
       className="block"
       initial={safe ? { y: '115%' } : false}
       animate={safe ? { y: go ? '0%' : '115%' } : undefined}
-      transition={go ? { duration: duration.signature, ease: ease.expo, delay } : { duration: 0.3 }}
+      transition={go ? { duration: 0.85, ease: ease.expo, delay } : { duration: 0.3 }}
     >
       {children}
     </motion.span>
@@ -159,20 +159,26 @@ const EducationSection = () => {
   const { scrollY } = useScroll();
   const drawn = useTransform([scrollY, version], ([v]: number[]) => {
     if (!line) return 0;
-    const budget = Math.max(240, geo.vh * 0.7);
+    const budget = Math.max(160, geo.vh * 0.4);
     const px = v + line.read - (geo.top - line.up);
     return clamp(px / budget, 0, 1);
   });
 
   // Content waits for the line. Without a measured line it simply shows.
   const [arrived, setArrived] = useState(false);
-  useMotionValueEvent(drawn, 'change', (v) => setArrived((p) => (p ? v > 0.985 : v >= 0.999)));
+  const [near, setNear] = useState(false);
+  useMotionValueEvent(drawn, 'change', (v) => setArrived((p) => (p ? v > 0.9 : v >= 0.97)));
+  // Once the section itself is entering view, show it whether or not the line has finished.
+  useMotionValueEvent(scrollY, 'change', (v) => {
+    if (!geo.top) return;
+    setNear((p) => (p ? v + geo.vh * 0.95 > geo.top : v + geo.vh * 0.8 > geo.top));
+  });
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
     const t = window.setTimeout(() => setFallback(true), 1500);
     return () => window.clearTimeout(t);
   }, []);
-  const go = !safe || arrived || (!line && fallback);
+  const go = !safe || arrived || near || (!line && fallback);
 
   // Foundation stroke finishes before certifications begin.
   const [found, setFound] = useState(false);
@@ -209,20 +215,20 @@ const EducationSection = () => {
         </Rise>
         <h2 id="education-title" className="text-h1 leading-[1.02]">
           <span className="sr-only">Built on foundations.</span>
-          <Unfold go={go} safe={safe} delay={0.15} as="div" className="block">
+          <Unfold go={go} safe={safe} delay={0.08} as="div" className="block">
             <span aria-hidden="true">
               Built on foundations<span className="text-ember">.</span>
             </span>
           </Unfold>
         </h2>
-        <Rise go={go} safe={safe} delay={0.45} className="mt-6 max-w-measure text-lead text-cream-soft">
+        <Rise go={go} safe={safe} delay={0.2} className="mt-4 max-w-measure text-lead text-cream-soft">
           <p>A foundation in engineering. A commitment to learning.</p>
         </Rise>
 
         {/* Academic foundation */}
-        <div className="mt-[clamp(2.27rem,1.62rem+3.25vw,5.2rem)] grid gap-x-[clamp(1.3rem,3.9vw,5.2rem)] gap-y-10 md:grid-cols-12">
+        <div className="mt-[clamp(1.75rem,1.25rem+2vw,3.25rem)] grid gap-x-[clamp(1.3rem,3.9vw,5.2rem)] gap-y-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Unfold go={go} safe={safe} delay={0.7} as="p" className="block">
+            <Unfold go={go} safe={safe} delay={0.28} as="p" className="block">
               <span
                 aria-hidden="true"
                 className="text-[min(22vw,5.5rem)] font-semibold leading-[0.9] tracking-[-0.05em] text-background [-webkit-text-stroke:2.5px_hsl(var(--cream))] [paint-order:stroke_fill] md:text-[clamp(3.5rem,1.5rem+6vw,8rem)]"
@@ -231,7 +237,7 @@ const EducationSection = () => {
               </span>
               <span className="sr-only">Graduated {education.to}</span>
             </Unfold>
-            <Rise go={go} safe={safe} delay={0.95} className="mt-6">
+            <Rise go={go} safe={safe} delay={0.4} className="mt-5">
               <p className="font-mono text-mono text-cream">
                 {education.from} — {education.to}
               </p>
@@ -240,16 +246,16 @@ const EducationSection = () => {
           </div>
 
           <div className="md:col-span-6 md:col-start-7 md:pt-3">
-            <Rise go={go} safe={safe} delay={0.85}>
+            <Rise go={go} safe={safe} delay={0.3}>
               <p className="text-small tracking-[0.18em] text-ember">ACADEMIC FOUNDATION</p>
             </Rise>
-            <Unfold go={go} safe={safe} delay={0.95} as="h3" className="mt-5 block text-h2">
+            <Unfold go={go} safe={safe} delay={0.36} as="h3" className="mt-4 block text-h2">
               {education.degree}
             </Unfold>
-            <Rise go={go} safe={safe} delay={1.1} className="mt-3 max-w-measure text-h3 text-cream-soft">
+            <Rise go={go} safe={safe} delay={0.46} className="mt-2 max-w-measure text-h3 text-cream-soft">
               <p>{education.field}</p>
             </Rise>
-            <Rise go={go} safe={safe} delay={1.25} className="mt-8 space-y-1">
+            <Rise go={go} safe={safe} delay={0.56} className="mt-5 space-y-0.5">
               <p className="text-lead">{education.school}</p>
               <p className="text-cream-soft">{education.location}</p>
               <p className="pt-3 text-small text-cream-muted">GPA: {education.score}</p>
@@ -260,10 +266,10 @@ const EducationSection = () => {
         {/* Foundation stroke */}
         <motion.div
           aria-hidden="true"
-          className="mt-[clamp(2.27rem,1.62rem+3.25vw,4.55rem)] h-px origin-left bg-ember"
+          className="mt-[clamp(1.75rem,1.25rem+2vw,3rem)] h-px origin-left bg-ember"
           initial={safe ? { scaleX: 0 } : false}
           animate={safe ? { scaleX: go ? 1 : 0 } : undefined}
-          transition={go ? { duration: 1.1, ease: ease.inOut, delay: 1.5 } : { duration: 0.3 }}
+          transition={go ? { duration: 0.8, ease: ease.inOut, delay: 0.7 } : { duration: 0.3 }}
           onAnimationComplete={() => go && setFound(true)}
         />
 

@@ -75,7 +75,7 @@ const AboutSection = () => {
           </span>
         </h2>
 
-        <div className="mt-[clamp(1.95rem,1.3rem+2.6vw,3.9rem)] grid items-center gap-x-[clamp(1.3rem,3.9vw,5.2rem)] gap-y-12 md:grid-cols-12">
+        <div className="mt-[clamp(1.46rem,0.98rem+1.95vw,2.92rem)] grid items-center gap-x-[clamp(0.98rem,2.92vw,3.9rem)] gap-y-8 md:grid-cols-12">
           <div className="md:col-span-6">
             <FlowLines progress={active ? art : undefined} className="w-full max-w-[34rem]" />
           </div>
@@ -95,11 +95,11 @@ const AboutSection = () => {
         <motion.div
           aria-hidden="true"
           data-flow="about-rule"
-          className="mt-[clamp(2.6rem,1.95rem+3.25vw,5.2rem)] h-px origin-left bg-line"
+          className="mt-[clamp(1.95rem,1.46rem+2.44vw,3.9rem)] h-px origin-left bg-line"
           style={active ? { scaleX: rule } : undefined}
         />
 
-        <ol className="grid gap-12 pt-[clamp(1.62rem,1.3rem+1.95vw,2.93rem)] md:grid-cols-3 md:gap-x-[clamp(1.3rem,3.25vw,3.9rem)]">
+        <ol className="grid gap-8 pt-[clamp(1.22rem,0.98rem+1.46vw,2.2rem)] md:grid-cols-3 md:gap-x-[clamp(0.98rem,2.44vw,2.92rem)]">
           {principles.map((p, i) => (
             <Principle key={p.n} i={i} active={active} {...p} />
           ))}

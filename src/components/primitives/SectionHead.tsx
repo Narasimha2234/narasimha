@@ -8,7 +8,7 @@ export const SectionHead = ({ id, title, lead }: { id: string; title: string; le
   const safe = useMotionSafe();
   return (
     <motion.div
-      className="mb-[clamp(1.95rem,1.3rem+2.6vw,3.9rem)]"
+      className="mb-[clamp(1.46rem,0.98rem+1.95vw,2.92rem)]"
       initial={safe ? 'hidden' : false}
       whileInView="show"
       viewport={inView}

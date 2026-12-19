@@ -64,7 +64,7 @@ export const WallProject = ({ p, i }: { p: Project; i: number }) => {
         ref={ref}
         aria-labelledby={`wall-${i}`}
         className={cn(
-          'group flex flex-col py-[clamp(1.46rem,0.81rem+2.93vw,3.9rem)]',
+          'group flex flex-col py-[clamp(1.09rem,0.61rem+2.2vw,2.92rem)]',
           right ? 'items-end text-right' : 'items-start text-left'
         )}
       >

@@ -97,7 +97,7 @@
 
     /* Layout */
     --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);
-    --section-y: clamp(3.5rem, 2rem + 4.2vw, 6.5rem);
+    --section-y: clamp(3rem, 2rem + 3vw, 5rem);
     --content-max: 90rem;
     --measure: 38rem;
 

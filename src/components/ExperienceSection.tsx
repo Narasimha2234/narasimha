@@ -167,7 +167,7 @@ const ExperienceSection = () => {
         {mode === 'stack' && (
           <div className="section-y">
             <Heading />
-            <ol className="mt-[clamp(1.95rem,1.3rem+2.6vw,3.9rem)]">
+            <ol className="mt-[clamp(1.46rem,0.98rem+1.95vw,2.92rem)]">
               {experiences.map((e, i) => (
                 <StackItem key={`${e.period}-${i}`} e={e} i={i} last={i === experiences.length - 1} />
               ))}
@@ -179,7 +179,7 @@ const ExperienceSection = () => {
             <Stair
               onNoFit={noFit}
               heading={() => (
-                <Heading className="shrink-0 pb-6 pt-[clamp(3.25rem,2.6rem+2.6vw,5.2rem)] lg:w-[32%] lg:self-center lg:pb-0 lg:pr-10 lg:pt-0" />
+                <Heading className="shrink-0 pb-6 pt-[clamp(2.44rem,1.95rem+1.95vw,3.9rem)] lg:w-[32%] lg:self-center lg:pb-0 lg:pr-10 lg:pt-0" />
               )}
             />
           </Guard>

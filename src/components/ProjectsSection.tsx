@@ -24,7 +24,7 @@ const Intro = () => {
   const on = <T extends object>(s: T) => (active ? s : undefined);
 
   return (
-    <div className="mb-[clamp(2.6rem,1.95rem+3.25vw,5.2rem)]">
+    <div className="mb-[clamp(1.95rem,1.46rem+2.44vw,3.9rem)]">
       <div className="mb-6 flex items-baseline justify-between gap-6">
         <motion.p
           data-flow="proj-label"
@@ -60,32 +60,32 @@ const ProjectsSection = () => {
         <Container>
           <Intro />
 
-          <div className="grid gap-x-[clamp(1.3rem,3.25vw,3.9rem)] gap-y-[clamp(2.6rem,1.95rem+3.25vw,4.55rem)] md:grid-cols-12">
+          <div className="grid gap-x-[clamp(0.98rem,2.44vw,2.92rem)] gap-y-[clamp(1.95rem,1.46rem+2.44vw,3.41rem)] md:grid-cols-12">
             <FeaturedProject
               p={mobile}
               n="01"
               reveal="right"
-              className="md:col-span-7"
-              canvasClass="aspect-[4/3]"
-              infoClass="mt-8"
+              className="md:col-span-6"
+              canvasClass="aspect-[16/10]"
+              infoClass="mt-5"
             />
             <FeaturedProject
               p={ultra}
               n="02"
               reveal="up"
-              className="md:col-span-5 md:col-start-8 md:mt-[clamp(2.6rem,6.5vw,7.15rem)] lg:col-span-4 lg:col-start-9"
-              canvasClass="aspect-[4/5]"
+              className="md:col-span-5 md:col-start-8 md:mt-[clamp(1.95rem,4.88vw,5.36rem)] lg:col-span-3 lg:col-start-9"
+              canvasClass="aspect-[1/1]"
               position="76% 50%"
-              infoClass="mt-8"
+              infoClass="mt-5"
             />
             <FeaturedProject
               p={web}
               n="03"
               reveal="right"
-              className="grid gap-y-8 md:col-span-12 md:mt-[clamp(0rem,1.95vw,1.95rem)] lg:grid-cols-12 lg:gap-x-[clamp(1.3rem,3.25vw,3.9rem)] lg:items-end"
-              imageClass="lg:order-2 lg:col-span-8"
+              className="grid gap-y-5 md:col-span-12 md:mt-[clamp(0rem,1.46vw,1.46rem)] lg:grid-cols-12 lg:gap-x-[clamp(0.98rem,2.44vw,2.92rem)] lg:items-end"
+              imageClass="lg:order-2 lg:col-span-7"
               canvasClass="aspect-[1897/874]"
-              infoClass="lg:order-1 lg:col-span-4"
+              infoClass="lg:order-1 lg:col-span-5"
             />
           </div>
         </Container>

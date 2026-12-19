@@ -210,6 +210,9 @@ First version (full orange flood, oversized type) was rejected as too big and no
 ### Compact pass (whole site except Hero)
 User feedback: every section except the Hero felt long, with oversized type. Shrunk the shared scale in `index.css` (display 11 to 6.25rem max, h1 5.5 to 3.75, h2 3.5 to 2.375, h3 2 to 1.5, lead 1.5 to 1.1875) and `--section-y` (10 to 6.5rem max); scaled all section margin, padding and gap clamps by 0.65; trimmed the outlined years (Education, Experience) and the More Projects wall titles; tightened the staircase scroll timeline (intro 0.4vh, dwell 0.35vh, moves 0.45 to 0.9vh). The Hero's `text-lead` and `text-h3` lines are pinned to their old sizes so the Hero is unchanged. Desktop page height 14,000px to 11,370px (about 19% shorter). Removed the unused `ui/blocks/*` (CircularGallery, GooeyNav, Stack; no references).
 
+### Second compact pass and Education render fix
+Feedback: Education rendered late (blank until the entrance line finished, then about 3s to assemble) and the other sections still felt loose compared with Contact. Education now shows as soon as the section is entering view even if the line has not finished (`near` trigger), the line budget is 0.4vh, and the sequence is about 1.5s total; its spacing is tighter. Second 0.75x scale on all section spacing clamps, `--section-y` max 5rem, fixed gaps reduced (About, Technologies, Expertise), Projects images in smaller columns (mobile 6 cols at 16:10, UltraClips 3 cols square, web 7 cols). Desktop page height is now about 10,490px (from 14,000px).
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.

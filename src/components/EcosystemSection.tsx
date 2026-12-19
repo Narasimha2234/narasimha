@@ -48,7 +48,7 @@ const Category = ({ i, title, items, active }: { i: number; title: string; items
 };
 
 const Rule = ({ progress }: { progress?: MotionValue<number> }) => (
-  <motion.div aria-hidden="true" data-flow="eco-rule" className="mt-[clamp(2.6rem,1.95rem+3.25vw,5.2rem)] h-px origin-center bg-line" style={progress ? { scaleX: progress } : undefined} />
+  <motion.div aria-hidden="true" data-flow="eco-rule" className="mt-[clamp(1.95rem,1.46rem+2.44vw,3.9rem)] h-px origin-center bg-line" style={progress ? { scaleX: progress } : undefined} />
 );
 
 const EcosystemSection = () => {
@@ -62,7 +62,7 @@ const EcosystemSection = () => {
   return (
     <section id="skills" aria-labelledby="eco-title" className="section-y border-t border-line">
       <Container>
-        <div data-flow="eco-head" className="mb-[clamp(2.27rem,1.62rem+2.6vw,4.55rem)]">
+        <div data-flow="eco-head" className="mb-[clamp(1.7rem,1.22rem+1.95vw,3.41rem)]">
           <motion.p
             style={active ? { opacity: label } : undefined}
             className="mb-6 text-small tracking-[0.18em] text-cream-muted"
@@ -78,7 +78,7 @@ const EcosystemSection = () => {
 
         <div
           data-flow="eco-rows"
-          className="grid gap-x-[clamp(3.9rem,9.1vw,10.4rem)] gap-y-14 md:grid-cols-2 md:gap-y-[clamp(2.6rem,1.95rem+2.6vw,4.55rem)]"
+          className="grid gap-x-[clamp(2.92rem,6.82vw,7.8rem)] gap-y-8 md:grid-cols-2 md:gap-y-[clamp(1.95rem,1.46rem+1.95vw,3.41rem)]"
         >
           {categories.map((c, i) => (
             <Category key={c.title} i={i} {...c} active={active} />

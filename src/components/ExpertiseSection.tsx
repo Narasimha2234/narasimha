@@ -91,7 +91,7 @@ const Assembly = ({
 
   return (
     <div ref={ref} className={className}>
-      <div className="mb-10 w-fit">
+      <div className="mb-6 w-fit">
         {illustration(safe ? scrollYProgress : undefined)}
       </div>
       {children(reveal)}
@@ -108,7 +108,7 @@ const ExpertiseSection = () => {
       <section
         id="expertise"
         aria-labelledby="expertise-title"
-        className="pb-[clamp(3.9rem,1.95rem+6.5vw,7.8rem)] pt-[clamp(1.95rem,1.3rem+3.25vw,4.55rem)]"
+        className="pb-[clamp(2.92rem,1.46rem+4.88vw,5.85rem)] pt-[clamp(1.46rem,0.98rem+2.44vw,3.41rem)]"
         style={{
           background:
             'linear-gradient(180deg, hsl(var(--ink-raised)) 0%, hsl(var(--ink-raised)) 72%, hsl(var(--ink)) 100%)',
@@ -119,7 +119,7 @@ const ExpertiseSection = () => {
             <MaskedWords text="For the phone in your hand and the browser in front of you." gap={0.045} />
           </h2>
 
-          <div className="mt-[clamp(2.6rem,1.95rem+3.9vw,5.85rem)] grid gap-x-[clamp(1.3rem,3.9vw,5.2rem)] gap-y-20 md:grid-cols-12">
+          <div className="mt-[clamp(1.95rem,1.46rem+2.92vw,4.39rem)] grid gap-x-[clamp(0.98rem,2.92vw,3.9rem)] gap-y-10 md:grid-cols-12">
             <Assembly
               safe={safe}
               className="md:col-span-5"
@@ -142,7 +142,7 @@ const ExpertiseSection = () => {
 
             <Assembly
               safe={safe}
-              className="md:col-span-5 md:col-start-8 md:mt-[clamp(2.6rem,5.2vw,5.85rem)]"
+              className="md:col-span-5 md:col-start-8 md:mt-[clamp(1.95rem,3.9vw,4.39rem)]"
               illustration={(p) => <ViewportWide progress={p} className="h-[clamp(7rem,5rem+6vw,10rem)] w-auto" />}
             >
               {(reveal) => (
