@@ -1,138 +1,143 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import { Reveal } from '@/components/primitives/Reveal';
+import { ExperienceCard } from '@/components/experience/ExperienceCard';
+import { Stair } from '@/components/experience/Stair';
+import { experiences } from '@/components/experience/experienceData';
 import { duration, ease, useMotionSafe } from '@/lib/motion';
-import { SectionHead } from '@/components/primitives/SectionHead';
 
-const experiences = [
-  {
-    title: 'Associate Software Engineer',
-    company: 'ORCHASP Limited',
-    location: 'Hyderabad, India',
-    period: 'Dec 2024 – Present',
-    type: 'Full-time',
-    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=1500&fit=crop',
-    description:
-      'Full-time frontend engineer building modern web applications with React, working closely with the Spring Boot backend developers to deliver scalable solutions.',
-    achievements: [
-      'Developed and maintained production features across multiple modules, including the careers and job listing pages',
-      'Built a reusable component architecture with custom hooks and Redux Toolkit',
-      'Optimised the UI for mobile responsiveness with MUI and Tailwind CSS',
-      'Integrated authentication with token handling through Axios interceptors',
-      'Took part in end-to-end deployments and code reviews',
-    ],
-    technologies: ['React', 'Redux Toolkit', 'Axios', 'Material-UI', 'Framer Motion', 'JavaScript', 'Tailwind CSS', 'Spring Boot (collaboration)', 'Git'],
-  },
-  {
-    title: 'Frontend Developer Intern',
-    company: 'ORCHASP Limited',
-    location: 'Hyderabad, India',
-    period: 'Apr 2024 – Sep 2024',
-    type: 'Internship',
-    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=1500&fit=crop',
-    description:
-      'A six-month internship on real-time React projects, working with cross-functional teams.',
-    achievements: [
-      'Built and animated the IndusAyush landing page with Framer Motion',
-      'Developed dynamic, form-driven pages with conditional logic using custom hooks, Formik and Yup',
-      'Integrated REST APIs with Axios, including error handling, loading states and token expiry',
-      'Worked on the Interview Simulator project, hosted on GitHub',
-      'Contributed to mobile-first responsive design and clean UI/UX',
-    ],
-    technologies: ['React', 'JavaScript', 'Formik', 'Yup', 'Axios', 'Framer Motion', 'Material-UI', 'HTML5', 'CSS3', 'GitHub'],
-    links: [{ label: 'IndusAyush website', url: 'https://indusayush.com' }],
-  },
-];
+/**
+ * Experience, as a staircase. Heading and canvas are separate layers: the heading
+ * stays where it is while the canvas travels. Three presentations:
+ *  - camera (tablet, desktop): sticky stage, canvas moves with page scroll;
+ *  - swipe (phones): native horizontal swiping between roles;
+ *  - stack (reduced motion, or roles too tall for the stage): a plain readable list.
+ */
+
+const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
+
+const Heading = ({ className }: { className?: string }) => {
+  const safe = useMotionSafe();
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, amount: 0.3 });
+  const on = safe ? (seen ? 'show' : 'hidden') : undefined;
+  return (
+    <div ref={ref} className={className}>
+      <motion.p
+        initial={safe ? 'hidden' : false}
+        animate={on}
+        variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
+        transition={{ duration: duration.reveal, ease: ease.expo }}
+        className="mb-6 text-small tracking-[0.18em] text-cream-muted"
+      >
+        PROFESSIONAL EXPERIENCE
+      </motion.p>
+      <h2 id="experience-title" className="overflow-hidden text-h1 leading-[1.02]" style={mask}>
+        <motion.span
+          className="block"
+          initial={safe ? { y: '115%' } : false}
+          animate={safe ? { y: seen ? '0%' : '115%' } : undefined}
+          transition={{ duration: duration.signature, ease: ease.expo, delay: 0.15 }}
+        >
+          Moving forward<span className="text-ember">.</span>
+        </motion.span>
+      </h2>
+      <motion.p
+        initial={safe ? { opacity: 0, y: 10 } : false}
+        animate={safe ? { opacity: seen ? 1 : 0, y: seen ? 0 : 10 } : undefined}
+        transition={{ duration: duration.reveal, ease: ease.expo, delay: 0.4 }}
+        className="mt-6 max-w-measure text-lead text-cream-soft"
+      >
+        Learning, building and growing with every role.
+      </motion.p>
+    </div>
+  );
+};
+
+/** If the staircase ever fails to initialise, fall back to the readable list. */
+class Guard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const useNarrow = () => {
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const f = () => setNarrow(mq.matches);
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, []);
+  return narrow;
+};
 
 const ExperienceSection = () => {
   const safe = useMotionSafe();
-  const [active, setActive] = useState(0);
-  const rows = useRef<(HTMLLIElement | null)[]>([]);
+  const narrow = useNarrow();
+  const [stack, setStack] = useState(false);
+  const noFit = useCallback(() => setStack(true), []);
 
-  /* The image follows whichever role is crossing the middle of the screen. */
+  // If the viewport changes, give the staircase another chance to fit.
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i));
-        });
-      },
-      { rootMargin: '-45% 0px -45% 0px' }
-    );
-    rows.current.forEach((r) => r && io.observe(r));
-    return () => io.disconnect();
-  }, []);
+    if (!stack) return;
+    let w = window.innerWidth;
+    const f = () => {
+      if (window.innerWidth !== w) {
+        w = window.innerWidth;
+        setStack(false);
+      }
+    };
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, [stack]);
+
+  const mode = !safe || stack || experiences.length < 2 ? 'stack' : narrow ? 'swipe' : 'camera';
 
   return (
-    <section id="experience" aria-labelledby="experience-title" className="section-y border-t border-line">
+    <section id="experience" aria-labelledby="experience-title" className="border-t border-line">
       <Container>
-        <SectionHead id="experience-title" title="Experience" />
-        <div className="grid gap-x-[clamp(2rem,6vw,8rem)] md:grid-cols-12">
-          <div className="hidden md:block md:col-span-5">
-            <div className="sticky top-24">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-ink-surface">
-                {experiences.map((e, i) => (
-                  <motion.img
-                    key={e.period}
-                    src={e.image}
-                    alt=""
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover"
-                    initial={false}
-                    animate={{ opacity: active === i ? 1 : 0, scale: active === i || !safe ? 1 : 1.06 }}
-                    transition={{ duration: safe ? duration.signature : 0, ease: ease.expo }}
-                  />
-                ))}
-              </div>
-              <p className="mt-4 text-small text-cream-muted" aria-hidden="true">
-                {experiences[active].company} · {experiences[active].period}
-              </p>
-            </div>
+        {mode === 'stack' && (
+          <div className="section-y">
+            <Heading />
+            <ol className="mt-[clamp(3rem,2rem+4vw,6rem)] space-y-[clamp(3rem,2rem+4vw,5rem)]">
+              {experiences.map((e, i) => (
+                <li
+                  key={`${e.period}-${i}`}
+                  className="border-l border-ember pl-6 md:max-w-[46rem]"
+                  style={{ marginLeft: `min(${i * 4}rem, 12vw)` }}
+                >
+                  <ExperienceCard e={e} i={i} wide={false} />
+                </li>
+              ))}
+            </ol>
           </div>
-
-          <ol className="md:col-span-7">
-            {experiences.map((e, i) => (
-              <li
-                key={e.period}
-                data-i={i}
-                ref={(el) => (rows.current[i] = el)}
-                className="border-t border-line py-12 first:pt-0 first:border-t-0 md:min-h-[70svh]"
-              >
-                <Reveal>
-                  <p className="text-lead text-foreground">{e.period}</p>
-                  <p className="mt-2 text-small text-cream-muted">
-                    {e.type} · {e.location}
-                  </p>
-                  <h3 className="mt-8 text-h3">{e.title}</h3>
-                  <p className="mt-2 text-lead text-ember">{e.company}</p>
-                  <p className="mt-6 max-w-measure text-lead text-cream-soft">{e.description}</p>
-                  <ul className="mt-8 max-w-measure space-y-3 text-cream-soft">
-                    {e.achievements.map((a) => (
-                      <li key={a} className="relative pl-6 before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-3 before:bg-ember">
-                        {a}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-8 max-w-measure text-small text-cream-muted">{e.technologies.join(' · ')}</p>
-                  {e.links?.map((l) => (
-                    <a
-                      key={l.url}
-                      href={l.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tap mt-4 inline-flex items-center gap-1 text-small underline decoration-line underline-offset-[6px] hover:decoration-ember"
-                    >
-                      {l.label}
-                      <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                    </a>
-                  ))}
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </div>
+        )}
+        {mode === 'swipe' && (
+          <Guard onFail={noFit}>
+            <div className="py-[clamp(4rem,3rem+6vw,8rem)]">
+              <Stair mode="swipe" onNoFit={noFit} heading={() => <Heading />} />
+            </div>
+          </Guard>
+        )}
+        {mode === 'camera' && (
+          <Guard onFail={noFit}>
+            <Stair
+              mode="camera"
+              onNoFit={noFit}
+              heading={() => (
+                <Heading className="shrink-0 pb-6 pt-[clamp(5rem,4rem+4vw,8rem)] lg:w-[32%] lg:self-center lg:pb-0 lg:pr-10 lg:pt-0" />
+              )}
+            />
+          </Guard>
+        )}
       </Container>
     </section>
   );

@@ -186,6 +186,14 @@ Archive rows replaced by a typography wall (`ArchiveSection.tsx`, `projects/Wall
 - Outlined titles use a stroke painted under a background-coloured fill, which hides the variable font's overlapping-contour marks and lets hover and focus-within fade the fill to solid cream. Links: arrow moves 4px diagonally, thin orange underline, 250ms.
 - Dev note: Tailwind's dev watcher once served a stale stylesheet after new arbitrary classes; touching `src/index.css` regenerated it. A fresh build is unaffected.
 
+### Experience: Career Staircase
+Replaced the image-and-list layout (Unsplash photos removed). Data lives in `experience/experienceData.ts`, now chronological (earliest first); text, links and tech lists are unchanged. Adding a role means adding one entry.
+- `experience/stairs.ts` computes everything from measured card sizes: x position (one card-width plus gap per role), elevation (a step derived from average card height), the single orange path (platform, riser, platform...), camera anchors per role, the scroll timeline (intro, dwell, move lengths from real travel distance) and reveal and line-draw milestones. Nothing is hardcoded for the current two roles; scroll length grows with the data.
+- Camera mode (tablet and desktop): a tall wrapper gives native scroll distance, a sticky stage keeps the heading fixed on the left (top on tablet) while the canvas translates right and up. The line reaches a role before its content (number, dates, masked title, company, contributions, technologies, links) starts; all of it reverses with scroll.
+- Swipe mode (phones): native horizontal scroll-snap; the canvas moves vertically to follow the active role.
+- Stack mode: reduced motion, a single role, or roles too tall for the stage render a plain readable list. An error boundary also drops to this if the staircase fails.
+- Verified in browser: 1440 desktop (start, mid-move, final role fully visible just before release), 820 tablet, 375 phone, and temporarily 5 roles (scroll length grew to about 5700px, last role fully inside) and 1 role (no sticky). Reduced motion not testable in the pane.
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.
