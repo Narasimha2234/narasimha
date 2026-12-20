@@ -221,7 +221,7 @@ User feedback: no horizontal stepper on web either; a premium vertical timeline 
 
 ### About, Technologies, Projects, More Projects (simple and premium)
 Feedback: the first modern pass (tables, rows, pills, stacking panels, ticker) was too heavy and structured. Rebuilt around one idea per section, no boxes, rows or tags; same palette and copy, nothing invented:
-- About: masked headline, one large statement whose words light up with scroll (`ScrollWords`), the three principles as a quiet line beneath.
+- About: minimal manifesto. Oversized Think. (solid, upper left), Build. (outlined, centre), Refine. (solid, lower right), orange periods, statement upper right, MY APPROACH lower left. Each word rises through a vertical mask driven by scroll progress (motion values, no re-renders, light spring so reverse is smooth); no sticky, no lines. Asymmetric from `md`; stacked with offsets on phones. `ScrollWords` removed.
 - Technologies: six large category names; hover or focus one and the others dim while its tools fade in beside it (phones show tools under every category). Pure opacity and transform.
 - Projects: one compact showcase stage (`projects/Showcase.tsx`): wide image left, project words right, selector underneath with a thin ember line that fills over 7s then advances; directional wipe per image; pauses on hover/focus/off-screen, has a Pause control, and never auto-advances under reduced motion. Phones show numbers only in the selector. Section is about 835px tall on desktop (was about 2,300px).
 - More Projects: plain stacked entries; a project with a live site has its title as the link (underline-free, ember on hover, arrow flies); source link only where it exists.
