@@ -1,13 +1,12 @@
-import { motion, useTransform, type MotionValue } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import { useFlowActive, useFlowReveal } from '@/components/flow/FlowProvider';
-import { useScrub } from '@/lib/motion';
+import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 /**
- * Technologies. Every reveal here is derived from the orange line: a category
- * stays at zero until the line reaches its row, then its number, heading (from
- * under a mask) and technologies follow. Nothing here has its own trigger.
- * Grouped from the tools already listed on the original portfolio.
+ * Technologies: a slow ticker of everything in the toolbox above an indexed table
+ * of how it is grouped. The ticker is decoration (aria-hidden); the table carries
+ * the real content. Grouped from the tools listed on the original portfolio.
  */
 
 const categories = [
@@ -19,73 +18,95 @@ const categories = [
   { title: 'Build & Release', items: ['Git', 'GitHub', 'App Store', 'Google Play'] },
 ];
 
-const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
+const all = Array.from(new Set(categories.flatMap((c) => c.items)));
+const rowA = all.filter((_, i) => i % 2 === 0);
+const rowB = all.filter((_, i) => i % 2 === 1);
 
-const Category = ({ i, title, items, active }: { i: number; title: string; items: string[]; active: boolean }) => {
-  const r = useFlowReveal(`cat${i}`, 160);
-  const num = useScrub(r, 0, 0.3);
-  const head = useScrub(r, 0.12, 0.55);
-  const list = useScrub(r, 0.4, 1);
-  const headY = useTransform(head, [0, 1], ['115%', '0%']);
-  const listY = useTransform(list, [0, 1], [10, 0]);
-  const on = <T extends object>(s: T) => (active ? s : undefined);
+const Track = ({ items, hidden }: { items: string[]; hidden?: boolean }) => (
+  <div className="marquee-track" aria-hidden={hidden ? 'true' : undefined}>
+    {items.map((t, i) => (
+      <span key={`${t}-${i}`} className="flex items-center gap-[inherit] whitespace-nowrap">
+        <span
+          className={cn(
+            'text-[clamp(1.5rem,1rem+2vw,2.75rem)] font-medium leading-none tracking-[-0.03em]',
+            i % 2 === 0
+              ? 'text-cream'
+              : 'text-background [-webkit-text-stroke:1.5px_hsl(var(--cream)/0.7)] [paint-order:stroke_fill]'
+          )}
+        >
+          {t}
+        </span>
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-ember" />
+      </span>
+    ))}
+  </div>
+);
 
-  return (
-    <div data-flow={`cat-${i}`}>
-      <motion.p style={on({ opacity: num })} className="font-mono text-mono text-cream-muted">
-        {String(i + 1).padStart(2, '0')}
-      </motion.p>
-      <h3 className="mt-4 overflow-hidden text-h3" style={mask}>
-        <motion.span className="block" style={on({ y: headY })}>
-          {title}
-        </motion.span>
-      </h3>
-      <motion.p style={on({ opacity: list, y: listY })} className="mt-4 max-w-measure text-lead text-cream-soft">
-        {items.join(', ')}
-      </motion.p>
-    </div>
-  );
-};
-
-const Rule = ({ progress }: { progress?: MotionValue<number> }) => (
-  <motion.div aria-hidden="true" data-flow="eco-rule" className="mt-[clamp(1.95rem,1.46rem+2.44vw,3.9rem)] h-px origin-center bg-line" style={progress ? { scaleX: progress } : undefined} />
+const Ticker = ({ items, reverse }: { items: string[]; reverse?: boolean }) => (
+  <div aria-hidden="true" className={cn('marquee py-2', reverse && 'rev')}>
+    <Track items={items} />
+    <Track items={items} hidden />
+  </div>
 );
 
 const EcosystemSection = () => {
-  const active = useFlowActive();
-  const head = useFlowReveal('ecoHead', 160);
-  const label = useScrub(head, 0, 0.4);
-  const title = useScrub(head, 0.15, 0.8);
-  const titleY = useTransform(title, [0, 1], ['115%', '0%']);
-  const rule = useFlowReveal('ecoRule', 220);
-
+  const safe = useMotionSafe();
   return (
     <section id="skills" aria-labelledby="eco-title" className="section-y border-t border-line">
       <Container>
-        <div data-flow="eco-head" className="mb-[clamp(1.7rem,1.22rem+1.95vw,3.41rem)]">
-          <motion.p
-            style={active ? { opacity: label } : undefined}
-            className="mb-6 text-small tracking-[0.18em] text-cream-muted"
-          >
-            TECHNOLOGIES
-          </motion.p>
-          <h2 id="eco-title" className="overflow-hidden text-h1" style={mask}>
-            <motion.span className="block" style={active ? { y: titleY } : undefined}>
-              Tools I work with
-            </motion.span>
-          </h2>
-        </div>
-
-        <div
-          data-flow="eco-rows"
-          className="grid gap-x-[clamp(2.92rem,6.82vw,7.8rem)] gap-y-8 md:grid-cols-2 md:gap-y-[clamp(1.95rem,1.46rem+1.95vw,3.41rem)]"
+        <motion.p
+          initial={safe ? { opacity: 0, y: 10 } : false}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={inView}
+          transition={{ duration: duration.reveal, ease: ease.expo }}
+          className="mb-4 text-small tracking-[0.18em] text-cream-muted"
         >
-          {categories.map((c, i) => (
-            <Category key={c.title} i={i} {...c} active={active} />
-          ))}
-        </div>
+          TECHNOLOGIES
+        </motion.p>
+        <motion.h2 id="eco-title" className="overflow-hidden text-h1" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }} initial={safe ? "hidden" : false} whileInView="show" viewport={inView}>
+          <motion.span
+            className="block"
+            variants={{ hidden: { y: "115%" }, show: { y: "0%" } }}
+            transition={{ duration: duration.signature, ease: ease.expo, delay: 0.08 }}
+          >
+            Tools I work with
+          </motion.span>
+        </motion.h2>
+      </Container>
 
-        <Rule progress={active ? rule : undefined} />
+      <div className="mt-[clamp(1.5rem,1.2rem+1.5vw,2.5rem)] space-y-1">
+        <Ticker items={rowA} />
+        <Ticker items={rowB} reverse />
+      </div>
+
+      <Container>
+        <ul className="mt-[clamp(1.75rem,1.4rem+1.8vw,3rem)] border-b border-line">
+          {categories.map((c, i) => (
+            <motion.li
+              key={c.title}
+              initial={safe ? { opacity: 0, y: 14 } : false}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={inView}
+              transition={{ duration: duration.reveal, ease: ease.expo, delay: (i % 3) * 0.06 }}
+              className="group grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-3 border-t border-line py-5 transition-colors duration-ui hover:bg-ink-raised/60 md:grid-cols-12 md:items-baseline"
+            >
+              <p className="font-mono text-mono text-cream-muted transition-colors duration-ui group-hover:text-ember md:col-span-1">
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <h3 className="text-h3 transition-transform duration-ui ease-expo group-hover:translate-x-1.5 md:col-span-3">{c.title}</h3>
+              <ul className="flex flex-wrap gap-2 md:col-span-8">
+                {c.items.map((t) => (
+                  <li
+                    key={t}
+                    className="rounded-full border border-line px-3 py-1 text-small text-cream-soft transition-colors duration-ui group-hover:border-cream/25 hover:!border-ember hover:text-cream"
+                  >
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </motion.li>
+          ))}
+        </ul>
       </Container>
     </section>
   );

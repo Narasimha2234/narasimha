@@ -1,87 +1,97 @@
-import { useRef } from 'react';
-import { motion, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import { WallProject } from '@/components/projects/WallProject';
+import { ProjectLinks } from '@/components/projects/ProjectLinks';
 import { archive } from '@/components/projects/projectsData';
-import { useElementProgress } from '@/components/projects/useSmoothScroll';
-import { lighting, useMotionSafe, useScrub } from '@/lib/motion';
+import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
 
 /**
- * More Projects: a floating typography wall. Two orange curves only: one that
- * draws in before the label (the entrance), and one that draws out after the
- * final project (the exit). Both sit in the negative space and are measured
- * from their own place on the page, so the number of projects never matters.
+ * More Projects: an index. Each row is a title, a category and the stack; on hover
+ * or keyboard focus (always, on touch screens) it opens to show the summary and
+ * links. Rows are generated from the data, so adding a project adds a row.
  */
 
 const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
 
-// Entrance: arrives from the right, gliding left towards the label.
-const IN = 'M1200 6 C 1000 6 930 82 700 82 S 330 24 0 72';
-// Exit: leaves the last project, gliding right on towards the next section.
-const OUT = 'M0 10 C 260 10 380 88 640 88 S 1000 26 1200 92';
-
-const Curve = ({ d, progress, className }: { d: string; progress?: ReturnType<typeof useElementProgress>; className?: string }) => (
-  <svg aria-hidden="true" viewBox="0 0 1200 110" preserveAspectRatio="none" className={className} fill="none">
-    <motion.path
-      d={d}
-      stroke={lighting.emberRgb}
-      strokeWidth={1.25}
-      strokeLinecap="round"
-      vectorEffect="non-scaling-stroke"
-      style={progress ? { pathLength: progress } : undefined}
-    />
-  </svg>
-);
-
 const ArchiveSection = () => {
   const safe = useMotionSafe();
-  const introRef = useRef<HTMLDivElement>(null);
-  const exitRef = useRef<HTMLDivElement>(null);
-
-  // One progress for the intro block, one for the exit; the project lines own theirs.
-  const p = useElementProgress(introRef, ['start 92%', 'start 8%']);
-  const curveIn = useScrub(p, 0, 0.36);
-  const label = useScrub(p, 0.4, 0.5);
-  const head = useScrub(p, 0.48, 0.72);
-  const headY = useTransform(head, [0, 1], ['115%', '0%']);
-  const desc = useScrub(p, 0.7, 0.9);
-  const descY = useTransform(desc, [0, 1], [10, 0]);
-
-  const exit = useElementProgress(exitRef, ['start 95%', 'start 50%']);
-  const curveOut = useScrub(exit, 0, 1);
-  const on = <T extends object>(s: T) => (safe ? s : undefined);
-
   return (
-    <section id="archive" aria-labelledby="archive-title" className="border-t border-line pt-[clamp(1.46rem,0.98rem+1.95vw,2.92rem)]">
+    <section id="archive" aria-labelledby="archive-title" className="section-y border-t border-line">
       <Container>
-        <div ref={introRef}>
-          <Curve d={IN} progress={safe ? curveIn : undefined} className="block h-[clamp(4.5rem,3rem+6vw,7rem)] w-full" />
-
+        <div className="mb-[clamp(1.5rem,1.2rem+1.5vw,2.75rem)]">
           <motion.p
-            style={on({ opacity: label })}
-            className="mb-6 mt-[clamp(0.73rem,0.49rem+0.98vw,1.46rem)] text-small tracking-[0.18em] text-cream-muted"
+            initial={safe ? { opacity: 0, y: 10 } : false}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={inView}
+            transition={{ duration: duration.reveal, ease: ease.expo }}
+            className="mb-4 text-small tracking-[0.18em] text-cream-muted"
           >
             MORE PROJECTS
           </motion.p>
-          <h2 id="archive-title" className="overflow-hidden text-h1 leading-[1.02]" style={mask}>
-            <motion.span className="block" style={on({ y: headY })}>
+          <motion.h2 id="archive-title" className="overflow-hidden text-h1 leading-[1.02]" style={mask} initial={safe ? "hidden" : false} whileInView="show" viewport={inView}>
+            <motion.span
+              className="block"
+              variants={{ hidden: { y: "115%" }, show: { y: "0%" } }}
+              transition={{ duration: duration.signature, ease: ease.expo, delay: 0.08 }}
+            >
               Always building<span className="text-ember">.</span>
             </motion.span>
-          </h2>
-          <motion.p style={on({ opacity: desc, y: descY })} className="mt-6 max-w-measure text-lead text-cream-soft">
+          </motion.h2>
+          <motion.p
+            initial={safe ? { opacity: 0, y: 10 } : false}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={inView}
+            transition={{ duration: duration.reveal, ease: ease.expo, delay: 0.25 }}
+            className="mt-4 max-w-measure text-lead text-cream-soft"
+          >
             Beyond the featured work.
           </motion.p>
         </div>
 
-        <ol className="mt-[clamp(0.98rem,0.49rem+1.95vw,2.44rem)]">
-          {archive.map((proj, i) => (
-            <WallProject key={proj.title} p={proj} i={i} />
+        <ol className="border-b border-line">
+          {archive.map((p, i) => (
+            <motion.li
+              key={p.title}
+              initial={safe ? { opacity: 0, y: 16 } : false}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={inView}
+              transition={{ duration: duration.reveal, ease: ease.expo }}
+              tabIndex={0}
+              aria-labelledby={`more-${i}`}
+              className="group relative border-t border-line outline-none transition-colors duration-ui hover:bg-ink-raised/70 focus-visible:bg-ink-raised/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember"
+            >
+              {/* ember rule that grows across the top of the row */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-ember transition-transform duration-[700ms] ease-expo group-hover:scale-x-100 group-focus-within:scale-x-100"
+              />
+              <div className="grid items-baseline gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-2 py-5 md:grid-cols-12 md:py-6">
+                <p className="font-mono text-mono text-cream-muted transition-colors duration-ui group-hover:text-ember group-focus-within:text-ember md:col-span-1">
+                  {String(i + 1).padStart(2, '0')}
+                </p>
+                <h3
+                  id={`more-${i}`}
+                  className="text-h2 transition-transform duration-[500ms] ease-expo group-hover:translate-x-2 group-focus-within:translate-x-2 md:col-span-6"
+                >
+                  {p.title}
+                </h3>
+                <p className="text-small tracking-[0.1em] text-cream-soft md:col-span-2">{p.category.toUpperCase()}</p>
+                <p className="text-small text-cream-muted [@media(hover:none)]:hidden md:col-span-3">{p.technologies.slice(0, 3).join(' · ')}</p>
+              </div>
+
+              <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-[600ms] ease-expo group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] [@media(hover:none)]:grid-rows-[1fr] motion-reduce:grid-rows-[1fr] motion-reduce:transition-none">
+                <div className="overflow-hidden">
+                  <div className="grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-3 pb-6 md:grid-cols-12">
+                    <div className="md:col-span-8 md:col-start-2">
+                      <p className="max-w-measure text-cream-soft">{p.description}</p>
+                      <p className="mt-3 text-small text-cream-muted">{p.technologies.join(' · ')}</p>
+                    </div>
+                    <ProjectLinks p={p} className="flex flex-wrap items-start gap-x-7 md:col-span-3 md:justify-end" />
+                  </div>
+                </div>
+              </div>
+            </motion.li>
           ))}
         </ol>
-
-        <div ref={exitRef} className="pb-[clamp(0.98rem,0.49rem+1.95vw,2.44rem)]">
-          <Curve d={OUT} progress={safe ? curveOut : undefined} className="block h-[clamp(4.5rem,3rem+6vw,7rem)] w-full" />
-        </div>
       </Container>
     </section>
   );

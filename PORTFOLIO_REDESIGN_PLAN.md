@@ -219,6 +219,14 @@ Replaced the browser underline and 2px arrow nudges with a shared system (`index
 ### Experience: vertical timeline (replaces the staircase)
 User feedback: no horizontal stepper on web either; a premium vertical timeline across mobile, tablet and desktop. The sticky camera staircase (`Stair.tsx`, `stairs.ts`) and phone staircase were removed. Now one responsive timeline: a spine on the left (hairline track, ember fill that grows with page scroll via `useScroll` + spring), a node per role that fills ember as it arrives (the current "Present" role gets a soft halo), roles rise in as they enter view, each role laid out as number/dates/title/company beside description/achievements/tech from `md` up and stacked on phones. On `lg` the heading sits in a sticky left column; on tablet and phone it is above the timeline. Nothing is pinned or hijacked. Education's entrance line still continues from the bottom of the spine (`stairEnd`). Experience section height is about 940px on desktop (was about 2,450px scroll).
 
+### About, Technologies, Projects, More Projects (modern redesign)
+Feedback: these four felt dated. Replaced the master-orange-line flow (FlowProvider, FlowLines, wall, gallery) with independent sections using common modern portfolio patterns, same palette and copy, no invented content:
+- About: masked headline beside a statement whose words light up with scroll (`ScrollWords`), a facts row (based in / currently / focus, from the Experience data), and three hairline principles.
+- Technologies: two-direction slow ticker of every tool (aria-hidden, pauses on hover, static under reduced motion) above an indexed table of categories with tag pills and row hover.
+- Projects: case-study panels that stack and slide over each other on `md+` (sticky), stacked normally on phones; each panel has a directional image wipe, then title, description, tech pills and links.
+- More Projects: an index list; rows expand on hover or keyboard focus (always open on touch) to show description, stack and links; ember rule grows across the row top. Rows are generated from data.
+Removed: `flow/*`, `illustrations/FlowLines`, `FeaturedProject`, `WallProject`, `useSmoothScroll`. Desktop page height about 8,240px (from 10,490px). Masked headlines trigger `whileInView` on the parent (a clipped child never intersects).
+
 ## Known leftovers (intentional until their stage)
 - `ui/blocks/*` and the unused shadcn components are still in the repo (delete once approved).
 - Old sections still use their old layouts, on the new palette.
