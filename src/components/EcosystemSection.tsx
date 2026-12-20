@@ -8,7 +8,8 @@ import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
  * hover, tab or hidden state. Each layer reveals once, independently, when it
  * enters the viewport, and then stays.
  *
- * Only technologies from the portfolio's existing, verified list are shown.
+ * Ship's Fastlane, EAS, TestFlight, Vercel, build automation and release management
+ * were supplied by the owner (not present in the old portfolio data).
  */
 
 type Layer = {
@@ -60,8 +61,12 @@ const layers: Layer[] = [
     label: 'PRODUCTION',
     title: 'Ship',
     note: 'Build & release',
-    primary: ['GitHub', 'App Store', 'Google Play'],
-    support: [['Git']],
+    primary: ['Fastlane', 'EAS', 'GitHub'],
+    support: [
+      ['TestFlight', 'App Store', 'Google Play'],
+      ['Git', 'Vercel'],
+      ['Build automation', 'Release management'],
+    ],
     surface: 'bg-[#2A2723]',
     ink: 'text-[#F5EBDD]',
     soft: 'text-[#B5ADA3]',
@@ -93,14 +98,14 @@ const LayerBlock = ({ l, safe }: { l: Layer; safe: boolean }) => (
     {/* oversized, near-invisible number */}
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-[-0.12em] right-[2vw] select-none font-medium leading-none tracking-[-0.06em] opacity-[0.04] text-[clamp(7rem,3rem+22vw,22rem)]"
+      className="pointer-events-none absolute bottom-[-0.12em] right-[2vw] select-none font-medium leading-none tracking-[-0.06em] opacity-[0.04] text-[clamp(5.5rem,3rem+16vw,13rem)]"
     >
       {l.n}
     </span>
 
     <Container className="relative">
       <motion.div
-        className="grid gap-x-[clamp(2rem,4vw,5rem)] gap-y-8 py-[clamp(2.75rem,2rem+3.5vw,5.5rem)] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]"
+        className="grid gap-x-[clamp(2rem,4vw,5rem)] gap-y-6 py-[clamp(2.25rem,1.75rem+2.2vw,3.75rem)] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]"
         initial={safe ? 'hidden' : false}
         whileInView="show"
         viewport={inView}
@@ -114,7 +119,7 @@ const LayerBlock = ({ l, safe }: { l: Layer; safe: boolean }) => (
           <h3
             id={`layer-${l.n}`}
             className="mt-4 overflow-hidden font-medium leading-[1] tracking-[-0.05em]"
-            style={{ fontSize: 'min(21cqw, 8rem)', paddingBlock: '0.08em', marginBlock: '-0.08em' }}
+            style={{ fontSize: 'min(20cqw, 6rem)', paddingBlock: '0.08em', marginBlock: '-0.08em' }}
           >
             <motion.span variants={headV} className="block">
               {l.title}
@@ -130,12 +135,12 @@ const LayerBlock = ({ l, safe }: { l: Layer; safe: boolean }) => (
           <motion.ul variants={listV}>
             <motion.li
               variants={lineV}
-              className="text-[clamp(1.5rem,1.05rem+1.6vw,2.5rem)] font-medium leading-[1.2] tracking-[-0.025em]"
+              className="text-[clamp(1.25rem,1rem+1.1vw,1.875rem)] font-medium leading-[1.2] tracking-[-0.025em]"
             >
               {l.primary.join(' · ')}
             </motion.li>
           </motion.ul>
-          <motion.ul variants={listV} className={`mt-[clamp(1.25rem,1rem+1vw,2rem)] space-y-2 text-[clamp(1rem,0.95rem+0.35vw,1.25rem)] leading-[1.45] ${l.soft}`}>
+          <motion.ul variants={listV} className={`mt-[clamp(1rem,0.8rem+0.8vw,1.5rem)] space-y-1.5 text-[clamp(0.9375rem,0.9rem+0.25vw,1.0625rem)] leading-[1.45] ${l.soft}`}>
             {l.support.map((row) => (
               <motion.li key={row.join()} variants={lineV}>
                 {row.join(' · ')}
