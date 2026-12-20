@@ -335,3 +335,16 @@
     .pill::before { transition: none; }
   }
 }
+
+/* Showcase selector progress: a thin ember line that fills over the dwell time. */
+@layer components {
+  .story-bar {
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: story-fill 7s linear forwards;
+    animation-play-state: paused;
+  }
+  .story-bar[data-run='true'] { animation-play-state: running; }
+  .story-bar[data-static='true'] { animation: none; transform: scaleX(1); }
+  @keyframes story-fill { to { transform: scaleX(1); } }
+}

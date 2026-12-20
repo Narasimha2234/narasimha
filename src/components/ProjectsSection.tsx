@@ -1,16 +1,15 @@
 import { motion } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import { ProjectPanel } from '@/components/projects/ProjectPanel';
+import { Showcase } from '@/components/projects/Showcase';
 import { featured } from '@/components/projects/projectsData';
 import ArchiveSection from '@/components/ArchiveSection';
 import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
 
 /**
- * Selected projects: large images with quiet captions, alternating position.
+ * Selected projects: one compact stage that moves through the featured work.
  */
 
 const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
-const reveals = ['right', 'up', 'left'] as const;
 
 const ProjectsSection = () => {
   const safe = useMotionSafe();
@@ -49,11 +48,7 @@ const ProjectsSection = () => {
             </motion.p>
           </div>
 
-          <ol className="grid gap-y-[clamp(2.5rem,2rem+3vw,5rem)] lg:grid-cols-12">
-            {featured.map((p, i) => (
-              <ProjectPanel key={p.title} p={p} i={i} reveal={reveals[i % reveals.length]} position={p.title === 'UltraClips' ? '70% 50%' : undefined} />
-            ))}
-          </ol>
+          <Showcase projects={featured} />
         </Container>
       </section>
       <ArchiveSection />

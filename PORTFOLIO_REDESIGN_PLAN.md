@@ -223,7 +223,7 @@ User feedback: no horizontal stepper on web either; a premium vertical timeline 
 Feedback: the first modern pass (tables, rows, pills, stacking panels, ticker) was too heavy and structured. Rebuilt around one idea per section, no boxes, rows or tags; same palette and copy, nothing invented:
 - About: masked headline, one large statement whose words light up with scroll (`ScrollWords`), the three principles as a quiet line beneath.
 - Technologies: six large category names; hover or focus one and the others dim while its tools fade in beside it (phones show tools under every category). Pure opacity and transform.
-- Projects: large image per project with a directional wipe, alternating left and right, and a quiet caption (number, title, description, stack, links). No panels, no stacking.
+- Projects: one compact showcase stage (`projects/Showcase.tsx`): wide image left, project words right, selector underneath with a thin ember line that fills over 7s then advances; directional wipe per image; pauses on hover/focus/off-screen, has a Pause control, and never auto-advances under reduced motion. Phones show numbers only in the selector. Section is about 835px tall on desktop (was about 2,300px).
 - More Projects: plain stacked entries; a project with a live site has its title as the link (underline-free, ember on hover, arrow flies); source link only where it exists.
 Removed with the first pass: `flow/*`, `FlowLines`, `FeaturedProject`, `WallProject`, `useSmoothScroll`, the marquee CSS. Masked headlines trigger `whileInView` on the parent. Desktop page height about 8,900px.
 
