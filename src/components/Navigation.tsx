@@ -127,7 +127,18 @@ const Navigation = () => {
     <Sheet open={open} onOpenChange={setOpen}>
       {/* In the hero composition: no background, scrolls away with the page */}
       <header className="absolute inset-x-0 top-0 z-30">
-        <Container className="flex h-[4.5rem] items-center justify-end">
+        <Container className="flex h-[4.5rem] items-center justify-between">
+          <a
+            href="#"
+            aria-label="Narasimha Odugu, back to top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="tap -ml-1 flex items-center outline-none focus-visible:ring-1 focus-visible:ring-ember"
+          >
+            <img src="/logo.png" alt="" width={51} height={32} className="h-8 w-auto" />
+          </a>
           <NavLinks active={active} label="Primary" />
           <SheetTrigger className={menuTrigger}>Menu</SheetTrigger>
         </Container>
@@ -142,7 +153,19 @@ const Navigation = () => {
         )}
         style={{ background: 'linear-gradient(180deg, hsl(var(--ink)) 0%, hsl(var(--ink) / 0.85) 55%, transparent 100%)' }}
       >
-        <Container className="pointer-events-auto flex h-[4.5rem] items-center justify-end">
+        <Container className="pointer-events-auto flex h-[4.5rem] items-center justify-between">
+          <a
+            tabIndex={floating ? 0 : -1}
+            href="#"
+            aria-label="Narasimha Odugu, back to top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="tap -ml-1 flex items-center outline-none focus-visible:ring-1 focus-visible:ring-ember"
+          >
+            <img src="/logo.png" alt="" width={51} height={32} className="h-8 w-auto" />
+          </a>
           <NavLinks active={active} label="Floating" />
           <SheetTrigger className={menuTrigger} tabIndex={floating ? 0 : -1}>
             Menu

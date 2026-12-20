@@ -237,3 +237,6 @@ Removed with the first pass: `flow/*`, `FlowLines`, `FeaturedProject`, `WallProj
 2. Real mobile screenshots (Weather App, IndusAyush app). Optional: a better portrait.
 3. Public email and phone. Resume file is current?
 4. Remove the light/dark toggle? Remove the invented "coffee" and "clients" stats? Fix the `yourusername` Interview Simulator link? IndusAyush `.com` or `.in`?
+
+### Brand mark
+Owner-supplied `{N}` mark. `public/logo.png` (transparent, keyed from the black original) is shown top-left in the hero and floating navigation (links back to top). Favicons (`favicon.ico` 16/32/48, 32/192/512 PNG, `apple-touch-icon`) are the mark on the site charcoal #121212, linked in `index.html`.
