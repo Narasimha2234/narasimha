@@ -1,12 +1,12 @@
 import { motion } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import { Showcase } from '@/components/projects/Showcase';
+import { Gallery } from '@/components/projects/Gallery';
 import { featured } from '@/components/projects/projectsData';
 import ArchiveSection from '@/components/ArchiveSection';
 import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
 
 /**
- * Selected projects: one compact stage that moves through the featured work.
+ * Selected projects: a sticky index beside a scrolling gallery of large images.
  */
 
 const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
@@ -48,7 +48,7 @@ const ProjectsSection = () => {
             </motion.p>
           </div>
 
-          <Showcase projects={featured} />
+          <Gallery projects={featured} />
         </Container>
       </section>
       <ArchiveSection />
