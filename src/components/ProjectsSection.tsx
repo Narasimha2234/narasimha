@@ -6,8 +6,7 @@ import ArchiveSection from '@/components/ArchiveSection';
 import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
 
 /**
- * Selected projects as stacking case-study panels: each one slides up over the
- * previous as you scroll (large screens), and simply stacks on tablets and phones.
+ * Selected projects: large images with quiet captions, alternating position.
  */
 
 const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
@@ -50,9 +49,9 @@ const ProjectsSection = () => {
             </motion.p>
           </div>
 
-          <ol className="space-y-6">
+          <ol className="grid gap-y-[clamp(2.5rem,2rem+3vw,5rem)] lg:grid-cols-12">
             {featured.map((p, i) => (
-              <ProjectPanel key={p.title} p={p} i={i} reveal={reveals[i % reveals.length]} flip={i % 2 === 1} position={p.title === 'UltraClips' ? '70% 50%' : undefined} />
+              <ProjectPanel key={p.title} p={p} i={i} reveal={reveals[i % reveals.length]} position={p.title === 'UltraClips' ? '70% 50%' : undefined} />
             ))}
           </ol>
         </Container>

@@ -335,29 +335,3 @@
     .pill::before { transition: none; }
   }
 }
-
-/* Technology ticker: two tracks, each shifts by its own width, so the loop is seamless. */
-@layer components {
-  .marquee {
-    display: flex;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  }
-  .marquee-track {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
-    padding-right: clamp(1.5rem, 1rem + 2vw, 3rem);
-    animation: marquee 48s linear infinite;
-  }
-  .marquee.rev .marquee-track { animation-direction: reverse; animation-duration: 56s; }
-  .marquee:hover .marquee-track { animation-play-state: paused; }
-  @keyframes marquee { to { transform: translateX(-100%); } }
-  @media (prefers-reduced-motion: reduce) {
-    .marquee { -webkit-mask-image: none; mask-image: none; flex-wrap: wrap; }
-    .marquee-track { animation: none; flex-wrap: wrap; }
-    .marquee-track[aria-hidden='true'] { display: none; }
-  }
-}

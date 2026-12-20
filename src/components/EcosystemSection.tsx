@@ -1,12 +1,13 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
 import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 /**
- * Technologies: a slow ticker of everything in the toolbox above an indexed table
- * of how it is grouped. The ticker is decoration (aria-hidden); the table carries
- * the real content. Grouped from the tools listed on the original portfolio.
+ * Technologies. The categories are set large; point at one (or focus it) and the
+ * rest quiet down while its tools appear beside it. On phones every category shows
+ * its tools directly beneath it. Grouped from the original portfolio's tools.
  */
 
 const categories = [
@@ -18,39 +19,11 @@ const categories = [
   { title: 'Build & Release', items: ['Git', 'GitHub', 'App Store', 'Google Play'] },
 ];
 
-const all = Array.from(new Set(categories.flatMap((c) => c.items)));
-const rowA = all.filter((_, i) => i % 2 === 0);
-const rowB = all.filter((_, i) => i % 2 === 1);
-
-const Track = ({ items, hidden }: { items: string[]; hidden?: boolean }) => (
-  <div className="marquee-track" aria-hidden={hidden ? 'true' : undefined}>
-    {items.map((t, i) => (
-      <span key={`${t}-${i}`} className="flex items-center gap-[inherit] whitespace-nowrap">
-        <span
-          className={cn(
-            'text-[clamp(1.5rem,1rem+2vw,2.75rem)] font-medium leading-none tracking-[-0.03em]',
-            i % 2 === 0
-              ? 'text-cream'
-              : 'text-background [-webkit-text-stroke:1.5px_hsl(var(--cream)/0.7)] [paint-order:stroke_fill]'
-          )}
-        >
-          {t}
-        </span>
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-ember" />
-      </span>
-    ))}
-  </div>
-);
-
-const Ticker = ({ items, reverse }: { items: string[]; reverse?: boolean }) => (
-  <div aria-hidden="true" className={cn('marquee py-2', reverse && 'rev')}>
-    <Track items={items} />
-    <Track items={items} hidden />
-  </div>
-);
-
 const EcosystemSection = () => {
   const safe = useMotionSafe();
+  const [active, setActive] = useState(0);
+  const current = categories[active];
+
   return (
     <section id="skills" aria-labelledby="eco-title" className="section-y border-t border-line">
       <Container>
@@ -63,50 +36,89 @@ const EcosystemSection = () => {
         >
           TECHNOLOGIES
         </motion.p>
-        <motion.h2 id="eco-title" className="overflow-hidden text-h1" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }} initial={safe ? "hidden" : false} whileInView="show" viewport={inView}>
+        <motion.h2
+          id="eco-title"
+          className="overflow-hidden text-h1"
+          style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}
+          initial={safe ? 'hidden' : false}
+          whileInView="show"
+          viewport={inView}
+        >
           <motion.span
             className="block"
-            variants={{ hidden: { y: "115%" }, show: { y: "0%" } }}
+            variants={{ hidden: { y: '115%' }, show: { y: '0%' } }}
             transition={{ duration: duration.signature, ease: ease.expo, delay: 0.08 }}
           >
             Tools I work with
           </motion.span>
         </motion.h2>
-      </Container>
 
-      <div className="mt-[clamp(1.5rem,1.2rem+1.5vw,2.5rem)] space-y-1">
-        <Ticker items={rowA} />
-        <Ticker items={rowB} reverse />
-      </div>
+        <div className="mt-[clamp(2rem,1.5rem+2.5vw,4rem)] grid gap-x-[clamp(2rem,5vw,6rem)] gap-y-8 md:grid-cols-12">
+          <ul className="md:col-span-6">
+            {categories.map((c, i) => (
+              <motion.li
+                key={c.title}
+                initial={safe ? { opacity: 0, y: 16 } : false}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={inView}
+                transition={{ duration: duration.reveal, ease: ease.expo, delay: i * 0.06 }}
+                className="py-1"
+              >
+                <h3>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    onClick={() => setActive(i)}
+                    aria-pressed={active === i}
+                    className={cn(
+                      'group flex items-center text-left text-[clamp(1.75rem,1.2rem+2.4vw,3.25rem)] font-medium leading-[1.15] tracking-[-0.03em] outline-none transition-[opacity,transform] duration-[600ms] ease-expo focus-visible:text-ember',
+                      active === i ? 'translate-x-0 opacity-100' : 'opacity-35 hover:opacity-70 md:-translate-x-0'
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'hidden h-px bg-ember transition-[width] duration-[600ms] ease-expo md:block',
+                        active === i ? 'mr-4 w-8' : 'mr-0 w-0'
+                      )}
+                    />
+                    {c.title}
+                  </button>
+                </h3>
+                {/* phones: tools directly under each category */}
+                <p className="mb-3 mt-1 text-cream-soft md:hidden">{c.items.join(', ')}</p>
+              </motion.li>
+            ))}
+          </ul>
 
-      <Container>
-        <ul className="mt-[clamp(1.75rem,1.4rem+1.8vw,3rem)] border-b border-line">
-          {categories.map((c, i) => (
-            <motion.li
-              key={c.title}
-              initial={safe ? { opacity: 0, y: 14 } : false}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={inView}
-              transition={{ duration: duration.reveal, ease: ease.expo, delay: (i % 3) * 0.06 }}
-              className="group grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-3 border-t border-line py-5 transition-colors duration-ui hover:bg-ink-raised/60 md:grid-cols-12 md:items-baseline"
-            >
-              <p className="font-mono text-mono text-cream-muted transition-colors duration-ui group-hover:text-ember md:col-span-1">
-                {String(i + 1).padStart(2, '0')}
-              </p>
-              <h3 className="text-h3 transition-transform duration-ui ease-expo group-hover:translate-x-1.5 md:col-span-3">{c.title}</h3>
-              <ul className="flex flex-wrap gap-2 md:col-span-8">
-                {c.items.map((t) => (
-                  <li
+          <div className="hidden md:col-span-5 md:col-start-8 md:block md:pt-3" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.ul
+                key={current.title}
+                initial={safe ? 'hidden' : false}
+                animate="show"
+                exit={safe ? 'out' : undefined}
+                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } }, out: { transition: { staggerChildren: 0.02, staggerDirection: -1 } } }}
+                className="flex min-h-[9rem] flex-wrap gap-x-6 gap-y-2"
+              >
+                {current.items.map((t) => (
+                  <motion.li
                     key={t}
-                    className="rounded-full border border-line px-3 py-1 text-small text-cream-soft transition-colors duration-ui group-hover:border-cream/25 hover:!border-ember hover:text-cream"
+                    variants={{
+                      hidden: { opacity: 0, y: 10 },
+                      show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: ease.expo } },
+                      out: { opacity: 0, y: -6, transition: { duration: 0.2 } },
+                    }}
+                    className="text-[clamp(1.125rem,1rem+0.6vw,1.5rem)] text-cream"
                   >
                     {t}
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
-            </motion.li>
-          ))}
-        </ul>
+              </motion.ul>
+            </AnimatePresence>
+          </div>
+        </div>
       </Container>
     </section>
   );

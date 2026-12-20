@@ -7,9 +7,8 @@ import { ProjectLinks } from './ProjectLinks';
 import type { Project } from './projectsData';
 
 /**
- * One featured project as a case-study panel. On large screens the panels are
- * sticky, so each one slides up over the one before it as you scroll. Inside, the
- * image is uncovered by a directional wipe and the information follows it.
+ * One featured project: the image, then a quiet caption. The image is uncovered by
+ * a directional wipe; the caption follows it. Nothing is boxed.
  */
 
 const HIDDEN = { right: 'inset(0 100% 0 0)', left: 'inset(0 0 0 100%)', up: 'inset(100% 0 0 0)' } as const;
@@ -21,75 +20,64 @@ export const ProjectPanel = ({
   i,
   reveal,
   position,
-  flip,
 }: {
   p: Project;
   i: number;
   reveal: keyof typeof HIDDEN;
   position?: string;
-  flip?: boolean;
 }) => {
   const safe = useMotionSafe();
-  const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
+  const ref = useRef<HTMLLIElement>(null);
+  const seen = useInView(ref, { once: true, margin: '0px 0px -18% 0px' });
   const n = String(i + 1).padStart(2, '0');
-  const ratio = p.image ? `${p.image.width} / ${p.image.height}` : '16 / 10';
+  const ratio = p.image ? `${p.image.width} / ${p.image.height}` : '2 / 1';
+  const off = i % 2 === 1;
 
   return (
-    <li className="md:sticky" style={{ top: `calc(5.25rem + ${i * 0.85}rem)` }}>
-      <article
-        ref={ref}
-        aria-labelledby={`proj-${n}`}
-        className="group/proj grid gap-6 rounded-2xl border border-line bg-[hsl(var(--ink-raised))] p-5 shadow-[0_-18px_40px_-24px_rgba(0,0,0,0.9)] transition-colors duration-ui hover:border-cream/20 md:p-7 lg:grid-cols-12 lg:items-center lg:gap-x-[clamp(1.5rem,3.5vw,4rem)]"
-      >
-        <div className={cn('flex flex-col lg:col-span-5', flip && 'lg:order-2')}>
-          <motion.div
-            initial={safe ? { opacity: 0, y: 12 } : false}
-            animate={safe ? { opacity: seen ? 1 : 0, y: seen ? 0 : 12 } : undefined}
-            transition={at(0.25)}
-            className="flex items-center gap-3 text-small"
-          >
-            <span className="font-mono text-cream-muted">{n}</span>
-            <span className="rounded-full border border-line px-2.5 py-0.5 tracking-[0.1em] text-cream-soft">{p.category.toUpperCase()}</span>
-          </motion.div>
+    <li ref={ref} className={cn('lg:col-span-7', off ? 'lg:col-start-6' : 'lg:col-start-1')}>
+      <article aria-labelledby={`proj-${n}`}>
+        <motion.div
+          initial={safe ? { clipPath: HIDDEN[reveal] } : false}
+          animate={safe ? { clipPath: seen ? SHOWN : HIDDEN[reveal] } : undefined}
+          transition={{ duration: 1.25, ease: ease.inOut }}
+          style={{ aspectRatio: ratio }}
+          className="overflow-hidden rounded-[3px]"
+        >
+          <Canvas p={p} className="h-full w-full rounded-none" position={position} />
+        </motion.div>
 
-          <h3 id={`proj-${n}`} className="mt-4 overflow-hidden text-h2" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}>
-            <motion.span
-              className="block"
-              initial={safe ? { y: '115%' } : false}
-              animate={safe ? { y: seen ? '0%' : '115%' } : undefined}
-              transition={{ duration: duration.signature, ease: ease.expo, delay: 0.3 }}
+        <div className="mt-6 grid gap-x-[clamp(1.5rem,4vw,5rem)] gap-y-4 md:grid-cols-12">
+          <div className="md:col-span-6">
+            <motion.p
+              initial={safe ? { opacity: 0 } : false}
+              animate={safe ? { opacity: seen ? 1 : 0 } : undefined}
+              transition={at(0.3)}
+              className="flex items-baseline gap-3 text-small text-cream-muted"
             >
-              {p.title}
-            </motion.span>
-          </h3>
+              <span className="font-mono">{n}</span>
+              <span className="tracking-[0.14em]">{p.category.toUpperCase()}</span>
+            </motion.p>
+            <h3 id={`proj-${n}`} className="mt-3 overflow-hidden text-h2" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}>
+              <motion.span
+                className="block"
+                initial={safe ? { y: '115%' } : false}
+                animate={safe ? { y: seen ? '0%' : '115%' } : undefined}
+                transition={{ duration: duration.signature, ease: ease.expo, delay: 0.4 }}
+              >
+                {p.title}
+              </motion.span>
+            </h3>
+          </div>
 
           <motion.div
             initial={safe ? { opacity: 0, y: 12 } : false}
             animate={safe ? { opacity: seen ? 1 : 0, y: seen ? 0 : 12 } : undefined}
-            transition={at(0.5)}
+            transition={at(0.6)}
+            className="md:col-span-6"
           >
-            <p className="mt-3 max-w-measure text-cream-soft">{p.description}</p>
-            <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
-              {p.technologies.map((t) => (
-                <li key={t} className="rounded-full border border-line px-2.5 py-0.5 text-small text-cream-muted">
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <ProjectLinks p={p} className="mt-5 flex flex-wrap gap-x-7" />
-          </motion.div>
-        </div>
-
-        <div className={cn('lg:col-span-7', flip && 'lg:order-1')}>
-          <motion.div
-            initial={safe ? { clipPath: HIDDEN[reveal] } : false}
-            animate={safe ? { clipPath: seen ? SHOWN : HIDDEN[reveal] } : undefined}
-            transition={{ duration: 1.2, ease: ease.inOut }}
-            style={{ aspectRatio: ratio }}
-            className="overflow-hidden rounded-xl border border-line"
-          >
-            <Canvas p={p} className="h-full w-full rounded-none" position={position} />
+            <p className="max-w-measure text-cream-soft">{p.description}</p>
+            <p className="mt-3 text-small text-cream-muted">{p.technologies.join(' · ')}</p>
+            <ProjectLinks p={p} className="mt-3 flex flex-wrap gap-x-7" />
           </motion.div>
         </div>
       </article>
