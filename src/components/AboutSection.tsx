@@ -4,102 +4,104 @@ import { Container } from '@/components/primitives/Container';
 import { useMotionSafe } from '@/lib/motion';
 
 /**
- * About: a minimal personal manifesto. Three oversized words are the only major
- * visual. Each is revealed through a vertical mask as the section scrolls into view;
- * progress is a motion value, so nothing re-renders while scrolling. Reverse
- * scrolling simply plays it back. Under reduced motion everything is shown at once.
+ * About: an editorial manifesto. Left column (about 55%): the three words as one
+ * stacked composition with progressive indents, sized from the column width so
+ * "Refine." always fits. Right column: the statement and two principles, balanced
+ * against the words and separated by a static hairline. Below lg it stacks.
+ *
+ * Motion is one scroll-progress motion value (no re-renders); stages overlap.
  */
 
 type P = MotionValue<number>;
+type Tag = 'div' | 'p' | 'li';
 
-const word = 'text-[clamp(3.5rem,1.25rem+9.5vw,10rem)] font-medium leading-[0.92] tracking-[-0.045em]';
-const outline = { WebkitTextStroke: '1.5px hsl(var(--cream))', color: 'transparent' } as const;
+const stroke = { WebkitTextStroke: 'clamp(1px, 0.011em, 2px) hsl(var(--cream))', color: 'transparent' } as const;
 
-/** Vertical typographic mask: the text rises out of a clipped line box. */
-const Mask = ({ p, range, safe, children }: { p: P; range: [number, number]; safe: boolean; children: ReactNode }) => {
+/** Vertical clipping mask: the line rises into place; layout never moves. */
+const Mask = ({ p, range, safe, className, style, children }: { p: P; range: [number, number]; safe: boolean; className?: string; style?: React.CSSProperties; children: ReactNode }) => {
   const y = useTransform(p, range, ['108%', '0%']);
   return (
-    <span className="block overflow-hidden" style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}>
-      <motion.span className="block" style={safe ? { y } : undefined}>
+    <span className="block overflow-hidden" style={{ paddingBlock: '0.08em', marginBlock: '-0.08em' }}>
+      <motion.span className={`block ${className ?? ''}`} style={safe ? { ...style, y } : style}>
         {children}
       </motion.span>
     </span>
   );
 };
 
-/** Subtle fade and lift for the supporting copy. */
-const Soft = ({ p, range, safe, className, children }: { p: P; range: [number, number]; safe: boolean; className?: string; children: ReactNode }) => {
+/** Subtle fade and small lift for supporting copy. */
+const Soft = ({ p, range, safe, as = 'div', className, children }: { p: P; range: [number, number]; safe: boolean; as?: Tag; className?: string; children: ReactNode }) => {
   const opacity = useTransform(p, range, [0, 1]);
-  const y = useTransform(p, range, [14, 0]);
+  const y = useTransform(p, range, [12, 0]);
+  const M = motion[as];
   return (
-    <motion.div className={className} style={safe ? { opacity, y } : undefined}>
+    <M className={className} style={safe ? { opacity, y } : undefined}>
       {children}
-    </motion.div>
+    </M>
   );
 };
+
+const principles = ['Clarity over complexity.', 'Quality beyond the surface.'];
 
 const AboutSection = () => {
   const safe = useMotionSafe();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 88%', 'end 68%'] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 92%', 'end 80%'] });
   const p = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 });
 
   return (
     <section ref={ref} id="about" aria-labelledby="about-title" className="section-y">
       <Container>
-        <h2 id="about-title" className="sr-only">
-          Think. Build. Refine. I turn complex problems into simple experiences.
-        </h2>
-
-        <Soft p={p} range={[0, 0.12]} safe={safe} className="text-small tracking-[0.18em] text-cream-muted">
-          ABOUT ME
-        </Soft>
-
-        <div aria-hidden="true" className="mt-5 grid gap-y-2 md:grid-cols-12 md:gap-y-0">
-          {/* Think. upper left */}
-          <div className="md:col-span-7 md:row-start-1">
-            <Mask p={p} range={[0.06, 0.32]} safe={safe}>
-              <span className={word}>
+        <div className="grid gap-y-8 lg:grid-cols-12 lg:items-center">
+          {/* manifesto */}
+          <div className="lg:col-span-7 lg:pr-[clamp(2rem,4vw,4rem)] [container-type:inline-size]">
+            <Soft p={p} range={[0, 0.1]} safe={safe} as="p" className="mb-5 text-small tracking-[0.18em] text-cream-muted">
+              ABOUT ME
+            </Soft>
+            <h2
+              id="about-title"
+              className="text-[clamp(3.25rem,2rem+8vw,9.5rem)] font-medium leading-[0.97] tracking-[-0.05em]"
+              style={{ fontSize: 'min(24cqw, 9.5rem)' }}
+            >
+              <Mask p={p} range={[0.04, 0.3]} safe={safe}>
                 Think<span className="text-ember">.</span>
-              </span>
-            </Mask>
-          </div>
-
-          {/* supporting statement: upper-right negative space */}
-          <Soft
-            p={p}
-            range={[0.5, 0.74]}
-            safe={safe}
-            className="order-last mt-6 max-w-[16ch] text-h3 leading-[1.25] text-cream-soft md:order-none md:col-span-4 md:col-start-9 md:row-start-1 md:mt-3 md:justify-self-end md:text-[clamp(1.25rem,1rem+0.9vw,1.75rem)]"
-          >
-            I turn complex problems into simple experiences.
-          </Soft>
-
-          {/* Build. centre, outlined */}
-          <div className="ml-[8vw] md:col-span-8 md:col-start-3 md:row-start-2 md:ml-0">
-            <Mask p={p} range={[0.2, 0.46]} safe={safe}>
-              <span className={word} style={outline}>
-                Build<span style={{ WebkitTextStroke: 0 }} className="text-ember">.</span>
-              </span>
-            </Mask>
-          </div>
-
-          {/* Refine. lower right */}
-          <div className="ml-[16vw] md:col-span-8 md:col-start-5 md:row-start-3 md:ml-0 md:text-right">
-            <Mask p={p} range={[0.34, 0.6]} safe={safe}>
-              <span className={word}>
+              </Mask>
+              <Mask p={p} range={[0.14, 0.4]} safe={safe} className="pl-[0.1em] lg:pl-[0.4em]" style={stroke}>
+                Build<span className="text-ember" style={{ WebkitTextStroke: 0 }}>.</span>
+              </Mask>
+              <Mask p={p} range={[0.24, 0.5]} safe={safe} className="pl-[0.2em] lg:pl-[0.8em]">
                 Refine<span className="text-ember">.</span>
-              </span>
-            </Mask>
+              </Mask>
+            </h2>
+          </div>
+
+          {/* supporting content */}
+          <div className="lg:col-span-5 lg:border-l lg:border-line lg:py-6 lg:pl-[clamp(2rem,4vw,4rem)]">
+            <Soft p={p} range={[0.36, 0.6]} safe={safe} as="p" className="max-w-[20ch] text-[clamp(1.5rem,1.05rem+1.5vw,2.5rem)] font-medium leading-[1.2] tracking-[-0.025em] text-foreground">
+              I turn complex problems into simple experiences.
+            </Soft>
+
+            <Soft p={p} range={[0.5, 0.68]} safe={safe} as="p" className="mt-[clamp(1.75rem,1.25rem+2vw,3rem)] text-small tracking-[0.18em] text-cream-muted">
+              MY APPROACH
+            </Soft>
+            <ul className="mt-3 max-w-[26rem]">
+              {principles.map((t, i) => (
+                <Soft
+                  key={t}
+                  p={p}
+                  range={[0.56 + i * 0.08, 0.78 + i * 0.08]}
+                  safe={safe}
+                  as="li"
+                  className="flex items-baseline gap-3 border-t border-line py-3 text-cream-soft last:border-b"
+                >
+                  <span className="font-mono text-mono text-ember">{String(i + 1).padStart(2, '0')}</span>
+                  <span aria-hidden="true" className="text-cream-muted">—</span>
+                  <span>{t}</span>
+                </Soft>
+              ))}
+            </ul>
           </div>
         </div>
-
-        {/* MY APPROACH: lower-left negative space (sits beside Refine. on large screens) */}
-        <Soft p={p} range={[0.66, 0.92]} safe={safe} className="mt-8 md:-mt-[clamp(4rem,2rem+5vw,8rem)] md:max-w-[18rem]">
-          <p className="text-small tracking-[0.18em] text-cream-muted">MY APPROACH</p>
-          <p className="mt-3 text-cream-soft">Clarity over complexity.</p>
-          <p className="mt-1 text-cream-soft">Quality beyond the surface.</p>
-        </Soft>
       </Container>
     </section>
   );
