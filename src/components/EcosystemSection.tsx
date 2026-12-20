@@ -1,32 +1,158 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
 import { duration, ease, inView, useMotionSafe } from '@/lib/motion';
-import { cn } from '@/lib/utils';
 
 /**
- * Technologies. The categories are set large; point at one (or focus it) and the
- * rest quiet down while its tools appear beside it. On phones every category shows
- * its tools directly beneath it. Grouped from the original portfolio's tools.
+ * Technologies: three contrasting, edge-to-edge engineering layers (Create,
+ * Integrate, Ship). Every tool is plain text and visible by scrolling; there is no
+ * hover, tab or hidden state. Each layer reveals once, independently, when it
+ * enters the viewport, and then stays.
+ *
+ * Only technologies from the portfolio's existing, verified list are shown.
  */
 
-const categories = [
-  { title: 'Mobile', items: ['React Native', 'Expo', 'React Native CLI'] },
-  { title: 'Web', items: ['React', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3'] },
-  { title: 'UI Engineering', items: ['Material UI', 'Tailwind CSS', 'Shadcn/UI', 'Framer Motion', 'Figma'] },
-  { title: 'Architecture', items: ['Redux', 'Redux Toolkit', 'REST APIs', 'Java', 'Spring Boot', 'Hibernate', 'JDBC', 'MySQL'] },
-  { title: 'Integrations', items: ['Firebase', 'Axios', 'Razorpay', 'JWT'] },
-  { title: 'Build & Release', items: ['Git', 'GitHub', 'App Store', 'Google Play'] },
+type Layer = {
+  n: string;
+  label: string;
+  title: string;
+  note: string;
+  primary: string[];
+  support: string[][];
+  surface: string; // background
+  ink: string; // primary text
+  soft: string; // secondary text
+};
+
+const layers: Layer[] = [
+  {
+    n: '01',
+    label: 'MOBILE & WEB',
+    title: 'Create',
+    note: 'Interfaces & experiences',
+    primary: ['React Native', 'React', 'Expo'],
+    support: [
+      ['TypeScript', 'JavaScript', 'React Native CLI'],
+      ['Material UI', 'Tailwind CSS', 'Shadcn/UI'],
+      ['HTML5', 'CSS3', 'Framer Motion', 'Figma'],
+    ],
+    surface: 'bg-[#242220]',
+    ink: 'text-[#F5EBDD]',
+    soft: 'text-[#B5ADA3]',
+  },
+  {
+    n: '02',
+    label: 'DATA & SERVICES',
+    title: 'Integrate',
+    note: 'Architecture & integrations',
+    primary: ['Redux Toolkit', 'Firebase', 'REST APIs'],
+    support: [
+      ['Redux', 'Axios'],
+      ['Razorpay', 'JWT'],
+      ['Java', 'Spring Boot', 'Hibernate'],
+      ['JDBC', 'MySQL'],
+    ],
+    surface: 'bg-[#F5EBDD]',
+    ink: 'text-[#121212]',
+    soft: 'text-[#655D54]',
+  },
+  {
+    n: '03',
+    label: 'PRODUCTION',
+    title: 'Ship',
+    note: 'Build & release',
+    primary: ['GitHub', 'App Store', 'Google Play'],
+    support: [['Git']],
+    surface: 'bg-[#2A2723]',
+    ink: 'text-[#F5EBDD]',
+    soft: 'text-[#B5ADA3]',
+  },
 ];
+
+/* Module-level variants: stages overlap rather than wait for each other. */
+const rise = (delay: number, d = 0.4): Variants => ({
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: d, ease: ease.expo, delay } },
+});
+const labelV = rise(0.05, 0.4);
+const noteV = rise(0.3, 0.4);
+const headV: Variants = {
+  hidden: { y: '112%' },
+  show: { y: '0%', transition: { duration: 0.65, ease: ease.expo, delay: 0.12 } },
+};
+const listV: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.055, delayChildren: 0.34 } },
+};
+const lineV: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.42, ease: ease.expo } },
+};
+
+const LayerBlock = ({ l, safe }: { l: Layer; safe: boolean }) => (
+  <article aria-labelledby={`layer-${l.n}`} className={`relative overflow-hidden ${l.surface} ${l.ink}`}>
+    {/* oversized, near-invisible number */}
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-[-0.12em] right-[2vw] select-none font-medium leading-none tracking-[-0.06em] opacity-[0.04] text-[clamp(7rem,3rem+22vw,22rem)]"
+    >
+      {l.n}
+    </span>
+
+    <Container className="relative">
+      <motion.div
+        className="grid gap-x-[clamp(2rem,4vw,5rem)] gap-y-8 py-[clamp(2.75rem,2rem+3.5vw,5.5rem)] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]"
+        initial={safe ? 'hidden' : false}
+        whileInView="show"
+        viewport={inView}
+      >
+        <div className="[container-type:inline-size]">
+          <motion.p variants={labelV} className="text-small tracking-[0.18em]">
+            <span className={l.soft}>
+              {l.n} / {l.label}
+            </span>
+          </motion.p>
+          <h3
+            id={`layer-${l.n}`}
+            className="mt-4 overflow-hidden font-medium leading-[1] tracking-[-0.05em]"
+            style={{ fontSize: 'min(21cqw, 8rem)', paddingBlock: '0.08em', marginBlock: '-0.08em' }}
+          >
+            <motion.span variants={headV} className="block">
+              {l.title}
+              <span className="text-ember">.</span>
+            </motion.span>
+          </h3>
+          <motion.p variants={noteV} className={`mt-4 ${l.soft}`}>
+            {l.note}
+          </motion.p>
+        </div>
+
+        <motion.div variants={listV} className="lg:self-center">
+          <motion.ul variants={listV}>
+            <motion.li
+              variants={lineV}
+              className="text-[clamp(1.5rem,1.05rem+1.6vw,2.5rem)] font-medium leading-[1.2] tracking-[-0.025em]"
+            >
+              {l.primary.join(' · ')}
+            </motion.li>
+          </motion.ul>
+          <motion.ul variants={listV} className={`mt-[clamp(1.25rem,1rem+1vw,2rem)] space-y-2 text-[clamp(1rem,0.95rem+0.35vw,1.25rem)] leading-[1.45] ${l.soft}`}>
+            {l.support.map((row) => (
+              <motion.li key={row.join()} variants={lineV}>
+                {row.join(' · ')}
+              </motion.li>
+            ))}
+          </motion.ul>
+        </motion.div>
+      </motion.div>
+    </Container>
+  </article>
+);
 
 const EcosystemSection = () => {
   const safe = useMotionSafe();
-  const [active, setActive] = useState(0);
-  const current = categories[active];
-
   return (
-    <section id="skills" aria-labelledby="eco-title" className="section-y border-t border-line">
-      <Container>
+    <section id="skills" aria-labelledby="eco-title">
+      <Container className="section-y !pb-[clamp(2rem,1.5rem+2vw,3.5rem)]">
         <motion.p
           initial={safe ? { opacity: 0, y: 10 } : false}
           whileInView={{ opacity: 1, y: 0 }}
@@ -38,7 +164,7 @@ const EcosystemSection = () => {
         </motion.p>
         <motion.h2
           id="eco-title"
-          className="overflow-hidden text-h1"
+          className="overflow-hidden text-h1 leading-[1.02]"
           style={{ paddingBlock: '0.1em', marginBlock: '-0.1em' }}
           initial={safe ? 'hidden' : false}
           whileInView="show"
@@ -49,77 +175,14 @@ const EcosystemSection = () => {
             variants={{ hidden: { y: '115%' }, show: { y: '0%' } }}
             transition={{ duration: duration.signature, ease: ease.expo, delay: 0.08 }}
           >
-            Tools I work with
+            From code to release<span className="text-ember">.</span>
           </motion.span>
         </motion.h2>
-
-        <div className="mt-[clamp(2rem,1.5rem+2.5vw,4rem)] grid gap-x-[clamp(2rem,5vw,6rem)] gap-y-8 md:grid-cols-12">
-          <ul className="md:col-span-6">
-            {categories.map((c, i) => (
-              <motion.li
-                key={c.title}
-                initial={safe ? { opacity: 0, y: 16 } : false}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={inView}
-                transition={{ duration: duration.reveal, ease: ease.expo, delay: i * 0.06 }}
-                className="py-1"
-              >
-                <h3>
-                  <button
-                    type="button"
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    onClick={() => setActive(i)}
-                    aria-pressed={active === i}
-                    className={cn(
-                      'group flex items-center text-left text-[clamp(1.75rem,1.2rem+2.4vw,3.25rem)] font-medium leading-[1.15] tracking-[-0.03em] outline-none transition-[opacity,transform] duration-[600ms] ease-expo focus-visible:text-ember',
-                      active === i ? 'translate-x-0 opacity-100' : 'opacity-35 hover:opacity-70 md:-translate-x-0'
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'hidden h-px bg-ember transition-[width] duration-[600ms] ease-expo md:block',
-                        active === i ? 'mr-4 w-8' : 'mr-0 w-0'
-                      )}
-                    />
-                    {c.title}
-                  </button>
-                </h3>
-                {/* phones: tools directly under each category */}
-                <p className="mb-3 mt-1 text-cream-soft md:hidden">{c.items.join(', ')}</p>
-              </motion.li>
-            ))}
-          </ul>
-
-          <div className="hidden md:col-span-5 md:col-start-8 md:block md:pt-3" aria-live="polite">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.ul
-                key={current.title}
-                initial={safe ? 'hidden' : false}
-                animate="show"
-                exit={safe ? 'out' : undefined}
-                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } }, out: { transition: { staggerChildren: 0.02, staggerDirection: -1 } } }}
-                className="flex min-h-[9rem] flex-wrap gap-x-6 gap-y-2"
-              >
-                {current.items.map((t) => (
-                  <motion.li
-                    key={t}
-                    variants={{
-                      hidden: { opacity: 0, y: 10 },
-                      show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: ease.expo } },
-                      out: { opacity: 0, y: -6, transition: { duration: 0.2 } },
-                    }}
-                    className="text-[clamp(1.125rem,1rem+0.6vw,1.5rem)] text-cream"
-                  >
-                    {t}
-                  </motion.li>
-                ))}
-              </motion.ul>
-            </AnimatePresence>
-          </div>
-        </div>
       </Container>
+
+      {layers.map((l) => (
+        <LayerBlock key={l.n} l={l} safe={safe} />
+      ))}
     </section>
   );
 };
