@@ -16,12 +16,10 @@ export const ExperienceCard = ({
   e,
   i,
   r,
-  wide,
 }: {
   e: Experience;
   i: number;
   r?: MotionValue<number>;
-  wide: boolean;
 }) => {
   const live = !!r;
   const p = r ?? done;
@@ -36,7 +34,7 @@ export const ExperienceCard = ({
   const techY = useTransform(tech, [0, 1], [12, 0]);
 
   return (
-    <div className={cn(wide ? 'grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-x-8' : 'space-y-6')}>
+    <div className={cn('space-y-6 md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-x-[clamp(1.5rem,3vw,3rem)] md:space-y-0')}>
       <div>
         <motion.p
           aria-hidden="true"

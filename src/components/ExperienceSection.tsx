@@ -1,36 +1,32 @@
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import { motion, useInView, useScroll, useSpring } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
 import { ExperienceCard } from '@/components/experience/ExperienceCard';
-import { Stair } from '@/components/experience/Stair';
 import { experiences } from '@/components/experience/experienceData';
 import { setStairEnd } from '@/components/experience/stairEnd';
 import { duration, ease, useMotionSafe } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 /**
- * Experience, as a staircase. Heading and canvas are separate layers: the heading
- * stays where it is while the canvas travels. Three presentations:
- *  - camera (tablet, desktop): sticky stage, canvas moves with page scroll;
- *  - stack (phones, reduced motion, or roles too tall for the stage): a vertical
- *    staircase on ordinary scrolling. Each role steps in a little further and the
- *    orange line steps down with it, so nothing is hidden behind a sideways swipe.
+ * Experience as a vertical timeline, the same on every screen. A spine runs down
+ * the left; it fills with the orange line as you scroll, each role hangs off a node
+ * on it, and each role rises into place as it arrives. Heading stays beside the
+ * timeline on large screens and sits above it on tablets and phones.
  */
 
 const mask = { paddingBlock: '0.1em', marginBlock: '-0.1em' };
 
-const Heading = ({ className }: { className?: string }) => {
+const Heading = () => {
   const safe = useMotionSafe();
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.3 });
-  const on = safe ? (seen ? 'show' : 'hidden') : undefined;
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref}>
       <motion.p
-        initial={safe ? 'hidden' : false}
-        animate={on}
-        variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
+        initial={safe ? { opacity: 0, y: 10 } : false}
+        animate={safe ? { opacity: seen ? 1 : 0, y: seen ? 0 : 10 } : undefined}
         transition={{ duration: duration.reveal, ease: ease.expo }}
-        className="mb-6 text-small tracking-[0.18em] text-cream-muted"
+        className="mb-4 text-small tracking-[0.18em] text-cream-muted"
       >
         PROFESSIONAL EXPERIENCE
       </motion.p>
@@ -39,7 +35,7 @@ const Heading = ({ className }: { className?: string }) => {
           className="block"
           initial={safe ? { y: '115%' } : false}
           animate={safe ? { y: seen ? '0%' : '115%' } : undefined}
-          transition={{ duration: duration.signature, ease: ease.expo, delay: 0.15 }}
+          transition={{ duration: duration.signature, ease: ease.expo, delay: 0.1 }}
         >
           Moving forward<span className="text-ember">.</span>
         </motion.span>
@@ -47,8 +43,8 @@ const Heading = ({ className }: { className?: string }) => {
       <motion.p
         initial={safe ? { opacity: 0, y: 10 } : false}
         animate={safe ? { opacity: seen ? 1 : 0, y: seen ? 0 : 10 } : undefined}
-        transition={{ duration: duration.reveal, ease: ease.expo, delay: 0.4 }}
-        className="mt-6 max-w-measure text-lead text-cream-soft"
+        transition={{ duration: duration.reveal, ease: ease.expo, delay: 0.3 }}
+        className="mt-4 max-w-measure text-lead text-cream-soft"
       >
         Learning, building and growing with every role.
       </motion.p>
@@ -56,134 +52,80 @@ const Heading = ({ className }: { className?: string }) => {
   );
 };
 
-/** If the staircase ever fails to initialise, fall back to the readable list. */
-class Guard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onFail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-/** One role in the vertical staircase: a stepped orange line that draws, then the role. */
-const StackItem = ({ e, i, last }: { e: (typeof experiences)[number]; i: number; last: boolean }) => {
-  const safe = useMotionSafe();
-  const step = 'min(1.6rem, 6vw)';
-  const view = { once: true, margin: '0px 0px -12% 0px' } as const;
+const Item = ({ e, i, safe }: { e: (typeof experiences)[number]; i: number; safe: boolean }) => {
+  const ref = useRef<HTMLLIElement>(null);
+  const seen = useInView(ref, { once: true, margin: '0px 0px -14% 0px' });
+  const on = !safe || seen;
+  const current = /present/i.test(e.period);
   return (
-    <li className="relative" style={{ marginLeft: `calc(${step} * ${i})`, paddingLeft: '1.25rem', paddingBottom: last ? 0 : 'clamp(2.5rem,6vw,4rem)' }}>
-      {/* connector: runs from the previous role's line across to this one */}
-      {i > 0 && (
-        <motion.span
-          aria-hidden="true"
-          className="absolute top-0 h-px origin-left bg-ember"
-          style={{ right: '100%', width: step, marginRight: '-1px' }}
-          initial={safe ? { scaleX: 0 } : false}
-          whileInView={{ scaleX: 1 }}
-          viewport={view}
-          transition={{ duration: duration.reveal, ease: ease.inOut }}
-        />
-      )}
-      <motion.span
+    <li ref={ref} className="relative pb-[clamp(2.25rem,1.5rem+3vw,3.75rem)] pl-[clamp(1.5rem,1rem+2.5vw,3rem)] last:pb-0">
+      {/* node on the spine */}
+      <span
         aria-hidden="true"
-        className="absolute bottom-0 left-0 top-0 w-px origin-top bg-ember"
-        initial={safe ? { scaleY: 0 } : false}
-        whileInView={{ scaleY: 1 }}
-        viewport={view}
-        transition={{ duration: duration.signature, ease: ease.inOut, delay: 0.15 }}
+        className={cn(
+          'absolute left-0 top-[0.65rem] z-10 h-[0.7rem] w-[0.7rem] -translate-x-1/2 rounded-full border transition-[background-color,border-color,box-shadow] duration-[700ms] ease-expo',
+          on ? 'border-ember bg-ember' : 'border-line bg-background',
+          on && current && 'shadow-[0_0_0_5px_hsl(var(--ember)/0.18)]'
+        )}
       />
       <motion.div
-        initial={safe ? { opacity: 0, y: 16 } : false}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={view}
-        transition={{ duration: duration.reveal, ease: ease.expo, delay: 0.35 }}
+        initial={safe ? { opacity: 0, y: 18 } : false}
+        animate={safe ? { opacity: seen ? 1 : 0, y: seen ? 0 : 18 } : undefined}
+        transition={{ duration: duration.reveal, ease: ease.expo }}
       >
-        <ExperienceCard e={e} i={i} wide={false} />
+        <ExperienceCard e={e} i={i} />
       </motion.div>
     </li>
   );
 };
 
-const useNarrow = () => {
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const f = () => setNarrow(mq.matches);
-    mq.addEventListener('change', f);
-    return () => mq.removeEventListener('change', f);
-  }, []);
-  return narrow;
-};
-
 const ExperienceSection = () => {
   const safe = useMotionSafe();
-  const narrow = useNarrow();
-  const [stack, setStack] = useState(false);
-  const noFit = useCallback(() => setStack(true), []);
-
-  // If the viewport changes, give the staircase another chance to fit.
-  useEffect(() => {
-    if (!stack) return;
-    let w = window.innerWidth;
-    const f = () => {
-      if (window.innerWidth !== w) {
-        w = window.innerWidth;
-        setStack(false);
-      }
-    };
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [stack]);
-
   const sectionRef = useRef<HTMLElement>(null);
-  const mode = !safe || stack || narrow || experiences.length < 2 ? 'stack' : 'camera';
+  const listRef = useRef<HTMLOListElement>(null);
 
-  // List layout: the line leaves from the bottom of the last role's vertical line.
+  // The spine fills with the page scroll.
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 75%'] });
+  const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 32, mass: 0.4, restDelta: 0.0005 });
+
+  // Education's entrance line continues from the bottom of the spine.
   useEffect(() => {
-    if (mode !== 'stack') return;
     const sec = sectionRef.current;
-    if (!sec) return;
+    const list = listRef.current;
+    if (!sec || !list) return;
     const measure = () => {
-      const items = sec.querySelectorAll('ol > li');
-      const last = items[items.length - 1];
-      if (!last) return;
-      const li = last.getBoundingClientRect();
-      setStairEnd({ x: li.left + 0.5, up: Math.max(0, sec.getBoundingClientRect().bottom - li.bottom), read: window.innerHeight * 0.8 });
+      const l = list.getBoundingClientRect();
+      setStairEnd({ x: l.left + 0.5, up: Math.max(0, sec.getBoundingClientRect().bottom - l.bottom), read: window.innerHeight * 0.75 });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(sec);
+    ro.observe(list);
+    document.fonts?.ready.then(measure);
     return () => ro.disconnect();
-  }, [mode]);
+  }, []);
 
   return (
-    <section ref={sectionRef} id="experience" aria-labelledby="experience-title" className="border-t border-line">
+    <section ref={sectionRef} id="experience" aria-labelledby="experience-title" className="section-y border-t border-line">
       <Container>
-        {mode === 'stack' && (
-          <div className="section-y">
+        <div className="grid gap-x-[clamp(2rem,6vw,7rem)] gap-y-[clamp(2rem,1.5rem+2vw,3.5rem)] lg:grid-cols-12">
+          <div className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
             <Heading />
-            <ol className="mt-[clamp(1.46rem,0.98rem+1.95vw,2.92rem)]">
-              {experiences.map((e, i) => (
-                <StackItem key={`${e.period}-${i}`} e={e} i={i} last={i === experiences.length - 1} />
-              ))}
-            </ol>
           </div>
-        )}
-        {mode === 'camera' && (
-          <Guard onFail={noFit}>
-            <Stair
-              onNoFit={noFit}
-              heading={() => (
-                <Heading className="shrink-0 pb-6 pt-[clamp(2.44rem,1.95rem+1.95vw,3.9rem)] lg:w-[32%] lg:self-center lg:pb-0 lg:pr-10 lg:pt-0" />
-              )}
+
+          <ol ref={listRef} className="relative ml-[0.35rem] lg:col-span-8 lg:ml-0">
+            {/* spine: hairline track, ember fill */}
+            <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-px bg-line" />
+            <motion.span
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 top-0 w-px origin-top bg-ember"
+              style={safe ? { scaleY: fill } : undefined}
             />
-          </Guard>
-        )}
+            {experiences.map((e, i) => (
+              <Item key={`${e.period}-${i}`} e={e} i={i} safe={safe} />
+            ))}
+          </ol>
+        </div>
       </Container>
     </section>
   );
