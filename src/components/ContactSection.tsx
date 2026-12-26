@@ -8,7 +8,7 @@ import { useMotionSafe } from '@/lib/motion';
 import { Fly, Roll } from '@/components/primitives/Hover';
 
 const contactInfo = [
-  { label: 'Email', value: 'narasimhaodug082@email.com', href: 'mailto:narasimhaodug082@email.com' },
+  { label: 'Email', value: 'narasimhaodugu082@gmail.com', href: 'mailto:narasimhaodugu082@gmail.com' },
   { label: 'Phone', value: '+91 96661 64055', href: 'tel:+919666164055' },
   { label: 'Location', value: 'Hyderabad, India' },
 ];
@@ -172,6 +172,17 @@ const ContactSection = () => {
                 <label htmlFor="message" className={label}>Message</label>
                 <div className="relative"><textarea id="message" name="message" value={formData.message} onChange={handleInputChange} required rows={3} className={`${field} resize-none`} /><span aria-hidden="true" className={focusLine} /></div>
                 <ValidationError prefix="Message" field="message" errors={state.errors} className={err} />
+              </div>
+              <div role="alert">
+                {state.errors && !state.submitting && (
+                  <p className="text-small text-ember">
+                    Your message wasn't sent. Please try again, or email me at{' '}
+                    <a href={contactInfo[0].href} className="underline underline-offset-4">
+                      {contactInfo[0].value}
+                    </a>
+                    .
+                  </p>
+                )}
               </div>
               <div className="flex items-center justify-end gap-4 pt-1 lg:justify-between">
                 <p className="hidden text-small text-cream-muted lg:block">Open to new opportunities and freelance projects.</p>
