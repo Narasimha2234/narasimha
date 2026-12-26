@@ -5,35 +5,34 @@ import { cn } from '@/lib/utils';
 import { ease, duration } from '@/lib/motion';
 import { Container } from '@/components/primitives/Container';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useLocation } from 'react-router-dom';
+import { useSectionGo } from '@/components/transition/PageTransition';
 import resumePdf from '@/assets/narasimha.pdf';
 
-/**
- * Sections that exist on the page today. Several sections can belong to one
- * nav item (for example Skills and About both light up "About").
- */
 const links = [
-  { label: 'Work', href: '#projects', sections: ['projects'] },
-  { label: 'Experience', href: '#experience', sections: ['experience', 'education'] },
-  { label: 'About', href: '#about', sections: ['expertise', 'about', 'skills'] },
-  { label: 'Contact', href: '#contact', sections: ['contact'] },
+  { label: 'Work', id: 'work' },
+  { label: 'About', id: 'about' },
+  { label: 'Experience', id: 'experience' },
+  { label: 'Contact', id: 'contact' },
 ];
 
-// Must follow the order the sections appear on the page.
-const sectionIds = ['expertise', 'about', 'skills', 'projects', 'experience', 'education', 'contact'];
+/** Every section in page order, and the nav item it lights up. */
+const owners: Record<string, string> = { work: 'work', about: 'about', skills: 'about', experience: 'experience', contact: 'contact' };
+
+const logo = `${import.meta.env.BASE_URL}logo.png`;
 
 /** Returns the link that owns the section currently under the top third of the screen. */
 function useActiveLink() {
   const [active, setActive] = useState<string | null>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const update = () => {
       const line = window.innerHeight * 0.35;
       let current: string | null = null;
-      for (const id of sectionIds) {
+      for (const id in owners) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) {
-          current = links.find((l) => l.sections.includes(id))?.href ?? null;
-        }
+        if (el && el.getBoundingClientRect().top <= line) current = owners[id];
       }
       setActive((prev) => (prev === current ? prev : current));
     };
@@ -44,21 +43,22 @@ function useActiveLink() {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [pathname]);
 
   return active;
 }
 
 /** The text links and résumé action, shared by the hero nav and the floating nav. */
-const NavLinks = ({ active, label }: { active: string | null; label: string }) => (
+const NavLinks = ({ active, label, go }: { active: string | null; label: string; go: (id: string) => (e: React.MouseEvent) => void }) => (
   <nav aria-label={label} className="hidden items-center gap-10 md:flex">
     <ul className="flex items-center gap-8">
       {links.map((l) => {
-        const isActive = active === l.href;
+        const isActive = active === l.id;
         return (
-          <li key={l.href} className="relative">
+          <li key={l.id} className="relative">
             <a
-              href={l.href}
+              href={`#${l.id}`}
+              onClick={go(l.id)}
               aria-current={isActive ? 'true' : undefined}
               className={cn(
                 'tap hover-host relative flex items-center text-small transition-colors duration-ui ease-out hover:text-foreground',
@@ -80,12 +80,10 @@ const NavLinks = ({ active, label }: { active: string | null; label: string }) =
     </ul>
     <a
       href={resumePdf}
-      download="Narasimha.pdf"
-      className="tap hover-host flex items-center gap-1.5 text-small text-cream-soft transition-colors duration-ui ease-out hover:text-foreground"
+      download="Narasimha-Odugu-Resume.pdf"
+      className="tap pill hover-host flex h-10 !min-h-10 items-center rounded-full bg-primary px-5 text-small font-medium text-primary-foreground"
     >
-      <span className="ul-draw">
-        <Roll>Resume</Roll>
-      </span>
+      <Roll>Résumé</Roll>
     </a>
   </nav>
 );
@@ -111,14 +109,17 @@ const Navigation = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const toSection = useSectionGo();
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    toSection(id);
+  };
+
   // Close the sheet first so its scroll lock is released, then scroll.
-  const goTo = (href: string) => (e: React.MouseEvent) => {
+  const goFromMenu = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     setOpen(false);
-    window.setTimeout(() => {
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
-      history.replaceState(null, '', href);
-    }, 60);
+    window.setTimeout(() => toSection(id), 60);
   };
 
   const menuTrigger = 'tap -mr-2 px-2 text-small text-cream-soft transition-colors duration-micro hover:text-foreground md:hidden';
@@ -130,16 +131,16 @@ const Navigation = () => {
         <Container className="flex h-[4.5rem] items-center justify-between">
           <a
             href="#"
-            aria-label="Narasimha Odugu, back to top"
+            aria-label="Narasimha Odugu, home"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              toSection('home');
             }}
             className="tap -ml-1 flex items-center outline-none focus-visible:ring-1 focus-visible:ring-ember"
           >
-            <img src="/logo.png" alt="" width={51} height={32} className="h-8 w-auto" />
+            <img src={logo} alt="" width={51} height={32} className="h-8 w-auto" />
           </a>
-          <NavLinks active={active} label="Primary" />
+          <NavLinks active={active} label="Primary" go={go} />
           <SheetTrigger className={menuTrigger}>Menu</SheetTrigger>
         </Container>
       </header>
@@ -157,16 +158,16 @@ const Navigation = () => {
           <a
             tabIndex={floating ? 0 : -1}
             href="#"
-            aria-label="Narasimha Odugu, back to top"
+            aria-label="Narasimha Odugu, home"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              toSection('home');
             }}
             className="tap -ml-1 flex items-center outline-none focus-visible:ring-1 focus-visible:ring-ember"
           >
-            <img src="/logo.png" alt="" width={51} height={32} className="h-8 w-auto" />
+            <img src={logo} alt="" width={51} height={32} className="h-8 w-auto" />
           </a>
-          <NavLinks active={active} label="Floating" />
+          <NavLinks active={active} label="Floating" go={go} />
           <SheetTrigger className={menuTrigger} tabIndex={floating ? 0 : -1}>
             Menu
           </SheetTrigger>
@@ -178,14 +179,14 @@ const Navigation = () => {
         <nav aria-label="Mobile" className="px-[var(--gutter)] pt-28">
           <ul className="flex flex-col gap-2">
             {links.map((l) => (
-              <li key={l.href}>
+              <li key={l.id}>
                 <a
-                  href={l.href}
-                  onClick={goTo(l.href)}
-                  aria-current={active === l.href ? 'true' : undefined}
+                  href={`#${l.id}`}
+                  onClick={goFromMenu(l.id)}
+                  aria-current={active === l.id ? 'true' : undefined}
                   className={cn(
-                    'block py-2 text-h2 transition-[color,transform] duration-ui ease-expo hover:translate-x-2',
-                    active === l.href ? 'text-foreground' : 'text-cream-soft hover:text-foreground'
+                    'block py-1 text-[clamp(2.75rem,13vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.05em] transition-[color,transform] duration-ui ease-expo hover:translate-x-2',
+                    active === l.id ? 'text-ember' : 'text-foreground'
                   )}
                 >
                   {l.label}
@@ -194,14 +195,17 @@ const Navigation = () => {
             ))}
           </ul>
         </nav>
-        <div className="px-[var(--gutter)] pb-10">
+        <div className="flex items-center justify-between gap-4 px-[var(--gutter)] pb-10">
+          <a href="mailto:narasimhaodugu082@gmail.com" className="tap inline-flex items-center text-cream-soft">
+            Email me
+          </a>
           <a
             href={resumePdf}
-            download="Narasimha.pdf"
+            download="Narasimha-Odugu-Resume.pdf"
             className="tap hover-host inline-flex items-center text-lead text-cream-soft transition-colors duration-ui hover:text-foreground"
           >
             <span className="ul-draw">
-              <Roll>Resume</Roll>
+              <Roll>Résumé</Roll>
             </span>
           </a>
         </div>

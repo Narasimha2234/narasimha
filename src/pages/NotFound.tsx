@@ -1,27 +1,17 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Container } from '@/components/primitives/Container';
+import { Roll } from '@/components/primitives/Hover';
+import { PageLink } from '@/components/transition/PageTransition';
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
-    </div>
-  );
-};
+const NotFound = () => (
+  <Container className="flex min-h-svh flex-col justify-center">
+    <h1 className="text-display">This page doesn’t exist</h1>
+    <p className="mt-4 text-lead text-cream-soft">The link may be old, or the address may have a typo.</p>
+    <PageLink to="/" className="tap hover-host mt-4 inline-flex items-center self-start font-medium">
+      <span className="ul-draw">
+        <Roll>Go to the home page</Roll>
+      </span>
+    </PageLink>
+  </Container>
+);
 
 export default NotFound;

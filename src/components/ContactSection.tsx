@@ -20,10 +20,10 @@ const socialLinks = [
 ];
 
 const field =
-  'peer block w-full border-0 border-b border-line bg-transparent px-0 py-2 text-base text-foreground transition-colors duration-ui focus:border-transparent focus:outline-none focus:ring-0';
+  'peer block w-full border-0 border-b border-cream/35 bg-transparent px-0 py-2 text-base text-foreground transition-colors duration-ui focus:border-transparent focus:outline-none focus:ring-0';
 const focusLine =
   'pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-ember transition-transform duration-reveal ease-expo peer-focus:scale-x-100 motion-reduce:transition-none';
-const label = 'mb-0.5 block text-small text-cream-muted';
+const label = 'mb-0.5 block text-small text-cream-soft';
 const err = 'mt-1 block text-small text-ember';
 
 /**
@@ -88,19 +88,18 @@ const ContactSection = () => {
       ref={ref}
       id="contact"
       aria-labelledby="contact-title"
-      className="relative overflow-hidden border-t border-line py-[clamp(4rem,3rem+4vw,7rem)]"
+      className="relative overflow-hidden border-t border-line bg-ink py-[clamp(4rem,3rem+4vw,7rem)]"
     >
       <Eclipse safe={safe} target={ref} />
 
       <Container className="relative">
         <div className="grid gap-x-[clamp(2rem,6vw,7rem)] gap-y-12 md:grid-cols-12 md:items-start">
           <div className="md:col-span-5">
-            <p className="mb-4 text-small tracking-[0.18em] text-cream-muted">THE NEXT CHAPTER</p>
             <h2
               id="contact-title"
-              className="text-[clamp(2.25rem,1.5rem+2.6vw,3.75rem)] font-semibold leading-[1] tracking-[-0.04em]"
+              className="text-[clamp(3.25rem,2rem+5vw,7rem)] font-semibold leading-[0.95] tracking-[-0.055em]"
             >
-              Let's talk<span className="text-ember">.</span>
+              Let’s talk
             </h2>
             <p className="mt-5 max-w-[34ch] text-cream-soft">
               Have a project in mind or want to discuss an opportunity? I'd love to hear from you.

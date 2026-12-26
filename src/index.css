@@ -88,7 +88,7 @@
     --text-h3: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
     --text-lead: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
     --text-body: 1rem;
-    --text-small: 0.875rem;
+    --text-small: 0.9375rem;
     --text-mono: 0.8125rem;
 
     --track-display: -0.05em;
@@ -214,6 +214,11 @@
     min-width: 2.75rem;
   }
 
+  /* Fine light edge and soft ground shadow shared by the phone and browser frames */
+  .device-edge {
+    box-shadow: 0 0 0 1px hsl(var(--cream) / 0.16), 0 40px 80px -30px hsl(0 0% 0% / 0.85);
+  }
+
   /* Legacy helpers kept so sections not yet rebuilt keep working */
   .gradient-primary {
     background: var(--gradient-primary);
@@ -328,7 +333,29 @@
   .pill:hover::before,
   .pill:focus-visible::before { transform: translateY(0); border-radius: 0; }
 
+  /* Skill layers: each one slides up over the last (when there is height for it) */
+  @media (min-width: 1024px) and (min-height: 700px) {
+    .skill-layer { position: sticky; top: 0; }
+    .skill-layer:nth-of-type(2) { top: 10rem; }
+    .skill-layer:nth-of-type(3) { top: 20rem; }
+  }
+
+  /* Neighbouring phones fade out before they reach the text */
+  @media (min-width: 1024px) {
+    .phones-stage { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent 97%); }
+  }
+
+  /* Smaller builds: a letterbox of the screenshot that opens on hover */
+  @media (hover: hover) and (min-width: 768px) {
+    .build-shot { clip-path: inset(26% 0 26% 34% round 6px); transition: clip-path 800ms var(--ease-expo); }
+    .small-build { transition: opacity 320ms var(--ease-out); }
+    .small-build:hover .build-shot,
+    .small-build:focus-visible .build-shot { clip-path: inset(0 round 6px); }
+    ul:has(.small-build:hover) .small-build:not(:hover) { opacity: 0.45; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .build-shot,
     .ul-draw::after,
     .arrow-fly > svg,
     .roll > span,

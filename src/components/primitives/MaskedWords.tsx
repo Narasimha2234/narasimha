@@ -30,7 +30,7 @@ export const MaskedWords = ({
           <span
             key={i}
             className="inline-block overflow-hidden align-top"
-            style={{ paddingBlock: '0.1em', marginBlock: '-0.1em', marginRight: i < words.length - 1 ? '0.26em' : 0 }}
+            style={{ paddingBlock: '0.1em', marginBlock: '-0.1em', paddingRight: '0.08em', marginRight: i < words.length - 1 ? '0.18em' : '-0.08em' }}
           >
             <motion.span
               className="inline-block"

@@ -1,36 +1,24 @@
-import { SkipLink } from '@/components/primitives/SkipLink';
-import Navigation from '@/components/Navigation';
 import HeroSection from '@/components/HeroSection';
-import ExpertiseSection from '@/components/ExpertiseSection';
+import ScreensSection from '@/components/ScreensSection';
+import WorkSection from '@/components/WorkSection';
 import AboutSection from '@/components/AboutSection';
-import EcosystemSection from '@/components/EcosystemSection';
-import ProjectsSection from '@/components/ProjectsSection';
+import SkillsSection from '@/components/SkillsSection';
 import ExperienceSection from '@/components/ExperienceSection';
-import EducationSection from '@/components/EducationSection';
 import ContactSection from '@/components/ContactSection';
-import Footer from '@/components/Footer';
 
-const Index = () => {
-  return (
-    <div className="min-h-screen bg-background">
-      <SkipLink />
-      <Navigation />
-      <main id="main">
-        {/* Eclipse Reveal: the hero is sticky and Expertise rises over it */}
-        <div className="relative">
-          <HeroSection />
-          <ExpertiseSection />
-        </div>
-        <AboutSection />
-        <EcosystemSection />
-        <ProjectsSection />
-        <ExperienceSection />
-        <EducationSection />
-        <ContactSection />
-      </main>
-      <Footer />
+const Index = () => (
+  <>
+    {/* The hero is sticky; the two screens rise over it */}
+    <div className="relative">
+      <HeroSection />
+      <ScreensSection />
     </div>
-  );
-};
+    <WorkSection />
+    <AboutSection />
+    <SkillsSection />
+    <ExperienceSection />
+    <ContactSection />
+  </>
+);
 
 export default Index;
