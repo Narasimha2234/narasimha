@@ -333,13 +333,6 @@
   .pill:hover::before,
   .pill:focus-visible::before { transform: translateY(0); border-radius: 0; }
 
-  /* Skill layers: each one slides up over the last (when there is height for it) */
-  @media (min-width: 1024px) and (min-height: 700px) {
-    .skill-layer { position: sticky; top: 0; }
-    .skill-layer:nth-of-type(2) { top: 10rem; }
-    .skill-layer:nth-of-type(3) { top: 20rem; }
-  }
-
   /* Neighbouring phones fade out before they reach the text */
   @media (min-width: 1024px) {
     .phones-stage { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent 97%); }

@@ -207,27 +207,48 @@ export const about = {
   ],
 };
 
-export type Skill = { title: string; text: string; tools: string[]; usedIn: string[] };
+/** Each tool lists the slugs of the projects that used it; those are the wires on the skills board. */
+export type SkillGroup = { title: string; text: string; tools: [name: string, usedIn: string[]][] };
 
-/** `usedIn` holds project slugs, so each skill links to proof. */
-export const skills: Skill[] = [
+export const skills: SkillGroup[] = [
   {
     title: 'Create',
-    text: 'Interfaces for phones and browsers.',
-    tools: ['React Native', 'React', 'Expo', 'TypeScript', 'Tailwind CSS', 'Material UI', 'Framer Motion'],
-    usedIn: ['vitalo', 'tiffin', 'framewise'],
+    text: 'What people see',
+    tools: [
+      ['React Native', ['vitalo', 'tiffin']],
+      ['React', ['vitalo', 'framewise']],
+      ['TypeScript', ['vitalo', 'tiffin', 'framewise']],
+      ['Expo', ['tiffin']],
+      ['Tailwind CSS', ['framewise']],
+      ['Material UI', ['vitalo']],
+      ['Framer Motion', ['framewise']],
+    ],
   },
   {
     title: 'Integrate',
-    text: 'The data and services behind them.',
-    tools: ['Redux Toolkit', 'REST APIs', 'Firebase', 'Spring Boot', 'MySQL', 'JWT', 'Razorpay'],
-    usedIn: ['vitalo', 'tiffin'],
+    text: 'What powers it',
+    tools: [
+      ['Redux Toolkit', ['vitalo']],
+      ['REST APIs', ['vitalo', 'framewise']],
+      ['Firebase', ['tiffin', 'framewise']],
+      ['Spring Boot', ['vitalo']],
+      ['MySQL', ['vitalo']],
+      ['JWT', ['vitalo']],
+      ['Razorpay', ['tiffin']],
+    ],
   },
   {
     title: 'Ship',
-    text: 'Getting it into people’s hands.',
-    tools: ['Fastlane', 'EAS', 'TestFlight', 'App Store', 'Google Play', 'Vercel', 'GitHub'],
-    usedIn: ['tiffin', 'framewise'],
+    text: 'How it lands',
+    tools: [
+      ['GitHub', ['vitalo', 'tiffin', 'framewise']],
+      ['Fastlane', ['tiffin']],
+      ['EAS', ['tiffin']],
+      ['TestFlight', ['vitalo', 'tiffin']],
+      ['App Store', ['vitalo', 'tiffin']],
+      ['Google Play', ['vitalo', 'tiffin']],
+      ['Vercel', ['framewise']],
+    ],
   },
 ];
 
