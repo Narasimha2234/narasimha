@@ -29,7 +29,7 @@ const ScreensSection = () => {
   });
 
   return (
-    <div className="relative z-10 -mt-[30svh] md:-mt-[37svh]">
+    <div className="relative z-10 -mt-[30svh] pb-[clamp(6rem,13vw,13rem)] md:-mt-[37svh]">
       {/* curve and the surface below it */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-[-7svh]">
         <svg viewBox="0 0 1440 200" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[24svh] w-full overflow-visible">
@@ -44,7 +44,7 @@ const ScreensSection = () => {
           <path d={ARC} fill="none" stroke="url(#rim)" strokeOpacity="0.16" strokeWidth="22" vectorEffect="non-scaling-stroke" />
           <path d={ARC} fill="none" stroke="url(#rim)" strokeWidth={lighting.edgeWidth} vectorEffect="non-scaling-stroke" />
         </svg>
-        <div className="absolute inset-x-0 bottom-0 top-[calc(24svh-1px)] bg-gradient-to-b from-ink-raised via-ink-raised to-ink" />
+        <div className="absolute inset-x-0 bottom-0 top-[calc(24svh-1px)] bg-gradient-to-b from-ink-raised to-ink" />
       </div>
 
       <Container className="relative">
@@ -61,22 +61,6 @@ const ScreensSection = () => {
           </motion.div>
         </div>
       </Container>
-
-      <section aria-labelledby="screens-title" className="relative">
-        <Container className="grid gap-x-12 gap-y-8 pb-[clamp(4rem,3rem+5vw,8rem)] pt-[clamp(3.5rem,2.5rem+4vw,7rem)] lg:grid-cols-12">
-          <h2 id="screens-title" className="max-w-[16ch] text-h1 lg:col-span-7">
-            For the phone in your hand and the browser in front of you.
-          </h2>
-          <div className="space-y-5 text-lead text-cream-soft lg:col-span-5 lg:pt-2">
-            <p>
-              <span className="text-foreground">On mobile,</span> I build React Native apps for Android and iOS and take them through release on both stores.
-            </p>
-            <p>
-              <span className="text-foreground">On the web,</span> I build React applications in TypeScript, down to the API they talk to.
-            </p>
-          </div>
-        </Container>
-      </section>
     </div>
   );
 };

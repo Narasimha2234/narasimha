@@ -10,14 +10,14 @@ import { useSectionGo } from '@/components/transition/PageTransition';
 import resumePdf from '@/assets/narasimha.pdf';
 
 const links = [
-  { label: 'Work', id: 'work' },
   { label: 'About', id: 'about' },
+  { label: 'Work', id: 'work' },
   { label: 'Experience', id: 'experience' },
   { label: 'Contact', id: 'contact' },
 ];
 
 /** Every section in page order, and the nav item it lights up. */
-const owners: Record<string, string> = { work: 'work', about: 'about', skills: 'about', experience: 'experience', contact: 'contact' };
+const owners: Record<string, string> = { about: 'about', work: 'work', skills: 'work', experience: 'experience', contact: 'contact' };
 
 const logo = `${import.meta.env.BASE_URL}logo.png`;
 

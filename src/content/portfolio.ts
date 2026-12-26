@@ -196,11 +196,14 @@ export const moreProjects: SmallProject[] = [
   },
 ];
 
+/** {clock}, {frame}, {switch} and {press} are the working controls; "~" keeps one beside the word before it. */
 export const about = {
-  statement: 'I like the part where an idea becomes something you can hold.',
-  paragraphs: [
-    'I’m Narasimha, a mobile and web developer in Hyderabad. I trained as an electrical engineer, then found that what I enjoyed most was building things people use every day.',
-    'I work across the whole path: the first screen, the API behind it, and the release to the store. I care about small details, like how a list feels under your thumb or how quickly a page answers.',
+  text: 'I’m Narasimha, a mobile and web developer in Hyderabad, where it’s {clock} right now. I build things that work in your hand and on your desk~{frame}. I trained as an electrical engineer, so I still care about a good switch~{switch} and a button that answers~{press}',
+  timeZone: 'Asia/Kolkata',
+  pressLabels: ['Press me', 'Hello!', 'Again?', 'Let’s talk'],
+  does: [
+    { title: 'Mobile', text: 'React Native apps for Android and iOS, taken all the way through release on both stores.' },
+    { title: 'Web', text: 'React applications in TypeScript, down to the API they talk to.' },
   ],
 };
 

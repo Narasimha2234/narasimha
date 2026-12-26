@@ -13,8 +13,8 @@ const Index = () => (
       <HeroSection />
       <ScreensSection />
     </div>
-    <WorkSection />
     <AboutSection />
+    <WorkSection />
     <SkillsSection />
     <ExperienceSection />
     <ContactSection />
