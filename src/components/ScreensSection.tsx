@@ -1,13 +1,15 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import { Browser, Phone } from '@/components/devices/Devices';
-import { projects } from '@/content/portfolio';
+import HelloApp from '@/components/hello/HelloApp';
+import HelloCode, { typedAt } from '@/components/hello/HelloCode';
+import { options, start, type Hello, type Key } from '@/components/hello/hello';
 import { ease, lighting, useMotionSafe } from '@/lib/motion';
 
 /**
- * One developer, two screens. A browser and a phone rise over the hero on the
- * orange curve, start apart, and come together as the page scrolls.
+ * One developer, two screens. An editor and a phone rise over the hero on the
+ * orange curve. The code types itself, the phone runs it, and either one can be
+ * played with: change a value and the app changes, press the app and the code does.
  */
 const ARC = 'M-200 200 C 380 200 560 175 700 118 C 860 54 1180 15 1560 -10';
 
@@ -15,12 +17,15 @@ const ScreensSection = () => {
   const safe = useMotionSafe();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  // At rest the browser is small and the phone stands in front of it; scrolling opens them out.
-  const browserScale = useTransform(p, [0.25, 0.9], [0.8, 1]);
-  const browserX = useTransform(p, [0.25, 0.9], ['-5%', '0%']);
-  const phoneY = useTransform(p, [0.25, 0.9], ['-38%', '0%']);
-  const phoneX = useTransform(p, [0.25, 0.9], ['22%', '0%']);
-  const lead = projects.find((x) => x.kind === 'both') ?? projects[0];
+  // They start close together and settle apart as the page scrolls.
+  const codeScale = useTransform(p, [0.25, 0.9], [0.94, 1]);
+  const phoneY = useTransform(p, [0.25, 0.9], ['7%', '0%']);
+  const [value, setValue] = useState<Hello>(start);
+  const edit = (k: Key) =>
+    setValue((v) => {
+      const all = options[k] as readonly (string | number)[];
+      return { ...v, [k]: all[(all.indexOf(v[k]) + 1) % all.length] };
+    });
 
   const enter = (delay: number) => ({
     initial: safe ? { y: 220, opacity: 0 } : (false as const),
@@ -48,15 +53,16 @@ const ScreensSection = () => {
       </div>
 
       <Container className="relative">
-        <div ref={ref} className="relative mx-auto max-w-[72rem] pb-[9%] pt-2">
-          <motion.div {...enter(0.55)}>
-            <motion.div style={safe ? { x: browserX, scale: browserScale } : undefined} className="ml-auto w-[88%] origin-top md:w-[86%]">
-              <Browser shot={lead.web!} url={lead.url} eager />
+        {/* Small screens: phone first, editor in front of its lower edge. Larger: side by side, phone in front. */}
+        <div ref={ref} className="mx-auto flex max-w-[74rem] flex-col items-center pt-2 md:flex-row-reverse md:items-start md:justify-center">
+          <motion.div {...enter(0.55)} className="w-[60%] max-w-[16rem] shrink-0 md:z-10 md:-ml-[5%] md:mt-[3%] md:w-[27%] md:max-w-none">
+            <motion.div style={safe ? { y: phoneY } : undefined}>
+              <HelloApp value={value} onHi={() => setValue((v) => ({ ...v, hi: v.hi + 1 }))} at={typedAt} />
             </motion.div>
           </motion.div>
-          <motion.div {...enter(0.75)} className="absolute bottom-0 left-0 w-[29%] md:w-[23%]">
-            <motion.div style={safe ? { x: phoneX, y: phoneY } : undefined}>
-              <Phone shot={lead.phones[0]} eager />
+          <motion.div {...enter(0.7)} className="relative z-10 -mt-[16%] w-full md:z-0 md:mt-0 md:w-[78%]">
+            <motion.div style={safe ? { scale: codeScale } : undefined} className="origin-top md:origin-top-left">
+              <HelloCode value={value} onEdit={edit} />
             </motion.div>
           </motion.div>
         </div>
