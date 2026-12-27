@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useForm, ValidationError } from '@formspree/react';
 import { Send } from 'lucide-react';
 import { Container } from '@/components/primitives/Container';
+import KeyboardSunrise, { useKeyboardOpen } from '@/components/KeyboardSunrise';
 import Sunrise from '@/components/Sunrise';
 import { Fly, Roll } from '@/components/primitives/Hover';
 import { contact } from '@/content/portfolio';
@@ -26,7 +27,7 @@ const Blank = ({ label, value, className, ...props }: { label: string; value: st
       <span aria-hidden="true" className="invisible min-w-0 overflow-hidden whitespace-pre pr-[0.12em] [grid-area:1/1]">
         {value || props.placeholder}
       </span>
-      <input value={value} size={1} required className={cn(blank, 'w-full text-ember [grid-area:1/1]', className)} {...props} />
+      <input value={value} size={1} required enterKeyHint="next" className={cn(blank, 'w-full text-ember [grid-area:1/1]', className)} {...props} />
     </label>
     .
   </span>
@@ -48,6 +49,13 @@ const ContactSection = () => {
 
   const filled = [form.name.trim(), isEmail(form.email), form.message.trim()].filter(Boolean).length;
   const ready = filled === 3;
+
+  // While a keyboard hides the horizon the big sun waits, then rises when it is back in view.
+  const keyboard = useKeyboardOpen();
+  const [field, setField] = useState<HTMLElement | null>(null);
+  const typing = keyboard && !!field;
+  const seen = useRef(0);
+  if (!typing) seen.current = filled;
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -79,7 +87,7 @@ const ContactSection = () => {
       </svg>
 
       <div className="relative">
-      <Sunrise step={state.succeeded ? 4 : filled} />
+      <Sunrise step={state.succeeded ? 4 : seen.current} />
       <Container className="relative pb-[13.5rem] pt-4 [container-type:inline-size] lg:pb-[clamp(6rem,11vw,11rem)]">
         <h2 id="contact-title" className="overflow-hidden pb-[0.16em] text-[min(20cqi,30svh)] font-semibold leading-[0.9] tracking-[-0.06em] lg:text-[min(14cqi,27svh)]">
           <motion.span style={safe ? { y: lift } : undefined} className="-ml-[0.03em] block">
@@ -89,6 +97,7 @@ const ContactSection = () => {
 
         {/* keeps its height once sent, so the sun has a sky to rise into */}
         <div ref={body} style={{ minHeight: state.succeeded ? room : undefined }} className="mt-[clamp(1.5rem,1rem+2vw,3rem)]">
+          <KeyboardSunrise field={typing ? field : null} step={filled} text={form.message} />
           {state.succeeded ? (
             <motion.div ref={done} tabIndex={-1} role="status" initial={safe ? 'hidden' : false} animate="show" variants={rise} className="scroll-mt-28 outline-none">
               <p className={cn(sentence, 'max-w-[22em] [overflow-wrap:anywhere]')}>
@@ -107,6 +116,15 @@ const ContactSection = () => {
             </motion.div>
           ) : (
             <form
+              onFocus={(e) => setField((e.target as HTMLElement).matches('input:not([type=radio]), textarea') ? (e.target as HTMLElement) : null)}
+              onBlur={() => setField(null)}
+              onKeyDown={(e) => {
+                // "Next" on a phone keyboard goes to the next blank instead of sending early.
+                const next = { name: 'email', email: 'message' }[(e.target as HTMLInputElement).name];
+                if (e.key !== 'Enter' || e.nativeEvent.isComposing || !next) return;
+                e.preventDefault();
+                (e.currentTarget.elements.namedItem(next) as HTMLElement).focus();
+              }}
               onSubmit={(e) => {
                 setRoom(body.current?.offsetHeight ?? 0);
                 return submit(e);

@@ -1,16 +1,17 @@
-import { useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { memo, useEffect, useRef, useState } from 'react';
+import { animate, motion, useInView, useMotionValue, useTransform } from 'framer-motion';
 import '@fontsource/pinyon-script/latin-400.css';
 import { Container } from '@/components/primitives/Container';
 import { Fly } from '@/components/primitives/Hover';
 import { MaskedWords } from '@/components/primitives/MaskedWords';
 import { certifications, type Certificate } from '@/content/portfolio';
-import { ease, useMotionSafe } from '@/lib/motion';
+import { ease, spring, useMotionSafe } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 /**
  * Certificates as a pile of printed sheets. The list names them all; choosing one
- * draws its sheet out of the pile, lays it on top and stamps the seal.
+ * draws its sheet out of the pile, lays it on top and stamps the seal. The top
+ * sheet can also be swiped away to the back.
  */
 const W = 1000;
 const H = 707;
@@ -60,9 +61,9 @@ const sealEdge =
 
 const inks = ['#b83413', '#2c2825', '#7a5320'];
 
-const Sheet = ({ c, tone, front, safe }: { c: Certificate; tone: string; front: boolean; safe: boolean }) =>
+const Sheet = memo(({ c, tone, front, safe }: { c: Certificate; tone: string; front: boolean; safe: boolean }) =>
   c.image ? (
-    <img src={c.image} alt="" className="h-full w-full bg-[#fffdf8] object-contain" />
+    <img src={c.image} alt="" draggable={false} className="h-full w-full bg-[#fffdf8] object-contain" />
   ) : (
     <span className="relative block h-full w-full bg-[#fffdf8] text-center text-ink [container-type:inline-size]">
       <svg viewBox={`0 0 ${W} ${H}`} fill="none" className="absolute inset-0 h-full w-full" style={{ color: tone }}>
@@ -107,7 +108,11 @@ const Sheet = ({ c, tone, front, safe }: { c: Certificate; tone: string; front: 
         </svg>
       </motion.span>
     </span>
-  );
+  )
+);
+
+/** How the pile last changed: a sheet picked from the list, or the top one swiped away. */
+type Moved = 'pick' | 'swipe' | null;
 
 /** How a sheet lies, by how far down the pile it is. */
 const lay = [
@@ -116,16 +121,104 @@ const lay = [
   { rotate: -6.5, x: '-3%', y: '-5%' },
 ];
 
-const CertificationsSection = () => {
+/**
+ * One sheet in the pile. The top one follows a finger or the mouse; let go far or
+ * fast enough and it slides off, slips under the others and the next is on top.
+ */
+type PageProps = { c: Certificate; tone: string; depth: number; seen: boolean; moved: Moved; onPick: () => void; onNext: () => void; swipe: React.MutableRefObject<(dir: number) => void> };
+
+const Page = ({ c, tone, depth, seen, moved, onPick, onNext, swipe }: PageProps) => {
   const safe = useMotionSafe();
+  const el = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-600, 600], [-9, 9]);
+  const busy = useRef(false);
+  const top = depth === 0;
+  const z = certifications.length - depth;
+  const rest = lay[Math.min(depth, lay.length - 1)];
+  const pulled = safe && moved === 'pick' && top;
+
+  const leave = async (dir: number) => {
+    if (busy.current) return;
+    busy.current = true;
+    if (safe) await animate(x, dir * el.current!.offsetWidth * 0.92, { duration: 0.3, ease: ease.out });
+    onNext();
+    if (safe) await animate(x, 0, { duration: 0.6, ease: ease.inOut });
+    else x.set(0);
+    busy.current = false;
+  };
+  // The pile's trackpad swipes go to whichever sheet is on top.
+  useEffect(() => {
+    if (top) swipe.current = leave;
+  });
+
+  return (
+    <motion.div
+      ref={el}
+      data-top={top}
+      drag={top ? 'x' : false}
+      dragDirectionLock
+      dragMomentum={false}
+      onDragEnd={(_, { offset, velocity }) => {
+        const far = Math.abs(offset.x) > el.current!.offsetWidth * 0.2;
+        const fast = Math.abs(velocity.x) > 350 && offset.x * velocity.x > 0;
+        if (far || fast) leave(Math.sign(offset.x));
+        else animate(x, 0, spring.soft);
+      }}
+      onClick={() => !top && onPick()}
+      style={{ x, rotate }}
+      initial={false}
+      animate={{ zIndex: z }}
+      transition={{ duration: 0, delay: safe && moved === 'pick' ? 0.36 : 0 }}
+      className={cn('absolute inset-0 select-none', top ? 'cursor-grab touch-pan-y active:cursor-grabbing' : 'cursor-pointer')}
+    >
+      <motion.div
+        initial={false}
+        animate={
+          safe && !seen
+            ? { rotate: 0, x: '0%', y: '12%' }
+            : { rotate: pulled ? [null, 7, rest.rotate] : rest.rotate, x: pulled ? [null, '46%', rest.x] : rest.x, y: rest.y }
+        }
+        transition={safe ? { duration: 0.75, ease: ease.inOut } : { duration: 0 }}
+        className="absolute inset-0 overflow-hidden rounded-[3px] will-change-transform shadow-[0_1px_2px_rgb(60_35_15/0.3),0_18px_40px_-16px_rgb(60_35_15/0.45)]"
+      >
+        <Sheet c={c} tone={tone} front={seen && top} safe={safe} />
+      </motion.div>
+    </motion.div>
+  );
+};
+
+const CertificationsSection = () => {
   const pile = useRef<HTMLDivElement>(null);
   const seen = useInView(pile, { once: true, margin: '0px 0px -25% 0px' });
   const [order, setOrder] = useState(() => certifications.map((_, i) => i));
-  const [moved, setMoved] = useState(false);
+  const [moved, setMoved] = useState<Moved>(null);
+  const swipe = useRef<(dir: number) => void>(() => {});
+
+  // Two fingers sideways on a trackpad: one sheet per swipe, however long it coasts.
+  useEffect(() => {
+    const node = pile.current;
+    if (!node) return;
+    let last = -1000;
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const fresh = e.timeStamp - last > 180;
+      last = e.timeStamp;
+      if (fresh) swipe.current(e.deltaX > 0 ? -1 : 1);
+    };
+    node.addEventListener('wheel', wheel, { passive: false });
+    return () => node.removeEventListener('wheel', wheel);
+  }, []);
+
+  const next = () => {
+    setMoved('swipe');
+    setOrder(([first, ...others]) => [...others, first]);
+  };
 
   const pick = (i: number) => {
     if (order[0] === i) return;
-    setMoved(true);
+    setMoved('pick');
     setOrder((o) => [i, ...o.filter((k) => k !== i)]);
   };
 
@@ -138,30 +231,9 @@ const CertificationsSection = () => {
 
         <div className="px-[3%] py-[5%] lg:order-last lg:col-span-7">
           <div ref={pile} aria-hidden="true" className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
-            {certifications.map((c, i) => {
-              const depth = order.indexOf(i);
-              const rest = lay[Math.min(depth, lay.length - 1)];
-              const pulled = safe && moved && depth === 0;
-              return (
-                <motion.div
-                  key={c.name}
-                  onClick={() => pick(i)}
-                  initial={false}
-                  animate={
-                    safe && !seen
-                      ? { rotate: 0, x: '0%', y: '12%', zIndex: certifications.length - depth }
-                      : { rotate: pulled ? [null, 7, rest.rotate] : rest.rotate, x: pulled ? [null, '46%', rest.x] : rest.x, y: rest.y, zIndex: certifications.length - depth }
-                  }
-                  transition={safe ? { duration: 0.75, ease: ease.inOut, zIndex: { duration: 0, delay: moved ? 0.36 : 0 } } : { duration: 0 }}
-                  className={cn(
-                    'absolute inset-0 overflow-hidden rounded-[3px] shadow-[0_1px_2px_rgb(60_35_15/0.3),0_18px_40px_-16px_rgb(60_35_15/0.45)]',
-                    depth > 0 && 'cursor-pointer'
-                  )}
-                >
-                  <Sheet c={c} tone={inks[i % inks.length]} front={seen && depth === 0} safe={safe} />
-                </motion.div>
-              );
-            })}
+            {certifications.map((c, i) => (
+              <Page key={c.name} c={c} tone={inks[i % inks.length]} depth={order.indexOf(i)} seen={seen} moved={moved} onPick={() => pick(i)} onNext={next} swipe={swipe} />
+            ))}
           </div>
         </div>
 
