@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
 import { MaskedWords } from '@/components/primitives/MaskedWords';
+import { Reel } from '@/components/primitives/Reel';
 import { timeline } from '@/content/portfolio';
 import { useMotionSafe } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -10,23 +10,6 @@ import { cn } from '@/lib/utils';
  * Work and education on one timeline. A giant year stays beside the chapters and
  * rolls back digit by digit, like a counter, as each one reaches the middle.
  */
-const Digit = ({ value, delay, safe }: { value: number; delay: number; safe: boolean }) => (
-  <span className="year-reel block -mr-[0.05em] h-[1.04em] w-[0.68em] overflow-hidden">
-    <motion.span
-      className="block"
-      initial={false}
-      animate={{ y: `${-value * 1.04}em` }}
-      transition={safe ? { type: 'spring', stiffness: 90, damping: 17, mass: 0.9, delay } : { duration: 0 }}
-    >
-      {Array.from({ length: 10 }, (_, n) => (
-        <span key={n} className="flex h-[1.04em] items-center justify-center leading-none">
-          {n}
-        </span>
-      ))}
-    </motion.span>
-  </span>
-);
-
 const ExperienceSection = () => {
   const safe = useMotionSafe();
   const rows = useRef<(HTMLLIElement | null)[]>([]);
@@ -64,7 +47,7 @@ const ExperienceSection = () => {
             <div className="sticky top-0 z-10 -mx-[var(--gutter)] flex items-end gap-4 bg-ink px-[var(--gutter)] pb-3 pt-4 lg:mx-0 lg:block lg:h-svh lg:content-center lg:bg-transparent lg:p-0">
               <div className="-ml-[0.06em] flex text-[clamp(5rem,25vw,9rem)] font-semibold lg:text-[min(18.5vw,18rem)]">
                 {String(now.from).split('').map((d, i) => (
-                  <Digit key={i} value={Number(d)} delay={(3 - i) * 0.05} safe={safe} />
+                  <Reel key={i} value={Number(d)} delay={(3 - i) * 0.05} safe={safe} />
                 ))}
               </div>
               <p className="pb-4 text-lead text-cream-soft lg:pb-0 lg:pl-2 lg:text-h2">

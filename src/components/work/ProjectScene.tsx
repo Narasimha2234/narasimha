@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/primitives/Container';
@@ -6,8 +6,10 @@ import { Fly, Roll } from '@/components/primitives/Hover';
 import { Browser, Phone } from '@/components/devices/Devices';
 import { PageLink } from '@/components/transition/PageTransition';
 import { useBox } from '@/hooks/use-box';
+import { useEmWidth } from '@/hooks/use-em-width';
 import { usePinned } from '@/hooks/use-pinned';
 import type { Project } from '@/content/portfolio';
+import { theme } from '@/lib/project-theme';
 import { cn } from '@/lib/utils';
 import { MorphDevice, PageDevice, PhonesDevice } from './ProjectDevices';
 
@@ -27,8 +29,6 @@ const smooth = (v: number) => {
   const t = clamp(v);
   return t * t * (3 - 2 * t);
 };
-const theme = (p: Project) => ({ '--p-bg': p.theme.bg, '--p-fg': p.theme.fg }) as React.CSSProperties;
-
 const CaseLink = ({ p, className }: { p: Project; className?: string }) => (
   <PageLink
     to={`/work/${p.slug}`}
@@ -65,7 +65,7 @@ const Pinned = ({ p }: { p: Project }) => {
   const heading = useRef<HTMLHeadingElement>(null);
   const [copy, copyBox] = useBox<HTMLDivElement>();
   /** Width of the name in em, so it can be sized to the screen. */
-  const [em, setEm] = useState(p.title.length * 0.5);
+  const em = useEmWidth(heading, p.title, box.w);
   const wide = p.kind === 'web';
 
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
@@ -79,14 +79,6 @@ const Pinned = ({ p }: { p: Project }) => {
 
   useMotionValueEvent(v, 'change', (n) => setStep(Math.min(count - 1, Math.floor(n * count))));
 
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = heading.current;
-      if (el) setEm(el.offsetWidth / parseFloat(getComputedStyle(el).fontSize));
-    };
-    measure();
-    document.fonts?.ready.then(measure);
-  }, [box.w]);
 
   const go = (i: number) => {
     const el = ref.current;

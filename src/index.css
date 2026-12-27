@@ -336,6 +336,12 @@
   /* Skills on small screens: the stack stays in view while its layers scroll past */
   .stack-stage { position: relative; }
 
+  /* Case study: the device stays beside the decisions, or above them on small screens */
+  .case-stage { position: relative; }
+  @media (min-width: 1024px) {
+    .case-stage { position: sticky; top: 0; }
+  }
+
   /* The rolling year on small screens keeps its place above the chapters */
   .year-reel { mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 
@@ -344,7 +350,8 @@
   .on-ember ::selection { background: hsl(var(--ink)); color: hsl(var(--cream)); }
 
   @media (max-width: 1023px) and (min-height: 560px) {
-    .stack-stage { position: sticky; top: 0; }
+    .stack-stage,
+    .case-stage { position: sticky; top: 0; }
   }
 
   /* Devices standing on a project's own colour */

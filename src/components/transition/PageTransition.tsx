@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { projects } from '@/content/portfolio';
 import { ease, useMotionSafe } from '@/lib/motion';
 
 /**
  * Page change: the hero's orange curve sweeps up over the screen, the page is
- * swapped behind it, and it carries on out of the top. Also owns scroll position,
+ * swapped behind it, and it carries on out of the top. On the way to a project the
+ * curtain is that project's colour. Also owns scroll position,
  * because the browser cannot restore it while the page is being swapped.
  */
 const Ctx = createContext<(to: string) => void>(() => {});
@@ -81,11 +83,14 @@ const useScrollPosition = () => {
 
 const nextFrames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
+const INK = 'hsl(var(--ink-surface))';
+
 export const PageTransition = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const safe = useMotionSafe();
   const busy = useRef(false);
   const [visible, setVisible] = useState(false);
+  const [tint, setTint] = useState(INK);
   const pos = useMotionValue(130);
   const y = useTransform(pos, (v) => `${v}lvh`);
   useScrollPosition();
@@ -101,6 +106,7 @@ export const PageTransition = ({ children }: { children: React.ReactNode }) => {
       }
       busy.current = true;
       pos.set(130);
+      setTint(projects.find((p) => to === `/work/${p.slug}`)?.theme.bg ?? INK);
       setVisible(true);
       await animate(pos, 0, { duration: 0.6, ease: ease.inOut });
       navigate(to);
@@ -118,19 +124,19 @@ export const PageTransition = ({ children }: { children: React.ReactNode }) => {
       {children}
       <motion.div
         aria-hidden="true"
-        style={{ y, visibility: visible ? 'visible' : 'hidden' }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-lvh bg-ink-surface"
+        style={{ y, visibility: visible ? 'visible' : 'hidden', backgroundColor: tint }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-lvh"
       >
-        <Edge className="bottom-full" d="M0 100 C 30 100 62 8 100 0 V 100 Z" line="M0 100 C 30 100 62 8 100 0" />
-        <Edge className="top-full" d="M0 0 H 100 C 62 8 30 100 0 100 Z" line="M100 0 C 62 8 30 100 0 100" />
+        <Edge className="bottom-full" d="M0 100 C 30 100 62 8 100 0 V 100 Z" line="M0 100 C 30 100 62 8 100 0" fill={tint} />
+        <Edge className="top-full" d="M0 0 H 100 C 62 8 30 100 0 100 Z" line="M100 0 C 62 8 30 100 0 100" fill={tint} />
       </motion.div>
     </Ctx.Provider>
   );
 };
 
-const Edge = ({ className, d, line }: { className: string; d: string; line: string }) => (
+const Edge = ({ className, d, line, fill }: { className: string; d: string; line: string; fill: string }) => (
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-x-0 h-[26lvh] w-full overflow-visible ${className}`}>
-    <path d={d} fill="hsl(var(--ink-surface))" />
+    <path d={d} fill={fill} />
     <path d={line} fill="none" stroke="hsl(var(--ember))" strokeWidth="3" vectorEffect="non-scaling-stroke" />
   </svg>
 );
