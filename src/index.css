@@ -333,11 +333,6 @@
   .pill:hover::before,
   .pill:focus-visible::before { transform: translateY(0); border-radius: 0; }
 
-  /* Neighbouring phones fade out before they reach the text */
-  @media (min-width: 1024px) {
-    .phones-stage { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent 97%); }
-  }
-
   /* Skills on small screens: the stack stays in view while its layers scroll past */
   .stack-stage { position: relative; }
 
@@ -352,17 +347,28 @@
     .stack-stage { position: sticky; top: 0; }
   }
 
-  /* Smaller builds: a letterbox of the screenshot that opens on hover */
-  @media (hover: hover) and (min-width: 768px) {
-    .build-shot { clip-path: inset(26% 0 26% 34% round 6px); transition: clip-path 800ms var(--ease-expo); }
-    .small-build { transition: opacity 320ms var(--ease-out); }
-    .small-build:hover .build-shot,
-    .small-build:focus-visible .build-shot { clip-path: inset(0 round 6px); }
-    ul:has(.small-build:hover) .small-build:not(:hover) { opacity: 0.45; }
+  /* Devices standing on a project's own colour */
+  .work-shadow { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 32px 64px -24px rgb(0 0 0 / 0.5); }
+
+  .on-panel :focus-visible { outline-color: var(--p-fg); }
+
+  /* More projects: a row of panels, the chosen one opens; on small screens, a row to swipe */
+  .shelf { scrollbar-width: none; }
+  .shelf::-webkit-scrollbar { display: none; }
+  @media (min-width: 1024px) {
+    .shelf-panel { flex: 1 1 0; min-width: 0; transition: flex-grow 850ms var(--ease-expo); }
+    .shelf-panel[data-open='true'] { flex-grow: 3.6; }
+    .shelf-phone { transition: left 850ms var(--ease-expo); }
+    [data-open='true'] .shelf-phone { left: calc(50% - 9.5rem); }
+    .shelf-more { transition: opacity 320ms var(--ease-out); }
+    .shelf-panel[data-open='false'] .shelf-more { opacity: 0; }
+    .shelf-panel[data-open='true'] .shelf-more { transition-delay: 240ms; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .build-shot,
+    .shelf-panel,
+    .shelf-phone,
+    .shelf-more,
     .ul-draw::after,
     .arrow-fly > svg,
     .roll > span,

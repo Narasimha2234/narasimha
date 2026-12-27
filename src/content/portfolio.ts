@@ -24,7 +24,11 @@ export type Shot = { src: string; alt: string };
 
 export type Step = { title: string; text: string };
 
+/** The project's own colours: panel, text on it, and the button. Text must stay readable on `bg`. */
+export type Theme = { bg: string; fg: string };
+
 export type Project = {
+  theme: Theme;
   slug: string;
   title: string;
   /** Which scene the home page uses: phone that becomes a browser, phones only, or a scrolling browser. */
@@ -41,7 +45,7 @@ export type Project = {
   githubUrl?: string;
   phones: Shot[];
   web?: Shot;
-  /** One per phone screen; 'both' uses two for the phone and one for the browser. */
+  /** One per phone screen; 'both' uses two for the phone and one for the browser; 'web' follows the page down. */
   steps: Step[];
   problem: string;
   built: string;
@@ -53,6 +57,7 @@ export const projects: Project[] = [
   {
     slug: 'vitalo',
     title: 'Vitalo',
+    theme: { bg: '#0d4a38', fg: '#f5ebdd' },
     kind: 'both',
     platform: 'Mobile and web',
     year: '2025',
@@ -91,6 +96,7 @@ export const projects: Project[] = [
   {
     slug: 'tiffin',
     title: 'Tiffin',
+    theme: { bg: '#f4b63a', fg: '#1c120a' },
     kind: 'mobile',
     platform: 'Mobile',
     year: '2025',
@@ -128,6 +134,7 @@ export const projects: Project[] = [
   {
     slug: 'framewise',
     title: 'Framewise',
+    theme: { bg: '#1f52e0', fg: '#ffffff' },
     kind: 'web',
     platform: 'Web',
     year: '2024',
@@ -140,7 +147,11 @@ export const projects: Project[] = [
     githubUrl: 'https://example.com',
     phones: [],
     web: { src: framewiseWeb, alt: 'Framewise website, from its headline through its feature sections to the footer' },
-    steps: [{ title: 'Scroll through the site', text: 'The page moves inside the window as you scroll.' }],
+    steps: [
+      { title: 'Start with a sentence', text: 'The editor is on the first screen, so people try it before they sign up.' },
+      { title: 'Edit words, not timelines', text: 'Change the script and the scene updates beside it, with a voice to match.' },
+      { title: 'Finish with something to share', text: 'A gallery loaded only as you reach it keeps a page full of video fast.' },
+    ],
     problem:
       'Small teams wanted video for every launch, but editing software took weeks to learn and agencies took weeks to reply.',
     built:
@@ -159,6 +170,7 @@ export const projects: Project[] = [
 ];
 
 export type SmallProject = {
+  theme: Theme;
   title: string;
   platform: string;
   summary: string;
@@ -171,6 +183,7 @@ export type SmallProject = {
 export const moreProjects: SmallProject[] = [
   {
     title: 'Trailnote',
+    theme: { bg: '#d9e4cf', fg: '#14241a' },
     platform: 'Web',
     summary: 'A travel journal that turns photos and map pins into a story you can share.',
     stack: ['React', 'Mapbox', 'Firebase'],
@@ -179,6 +192,7 @@ export const moreProjects: SmallProject[] = [
   },
   {
     title: 'Skyline Weather',
+    theme: { bg: '#1c2b4d', fg: '#f3f1ff' },
     platform: 'Mobile',
     summary: 'Search any city and see the next twelve hours at a glance.',
     stack: ['React Native', 'Expo', 'Weather API'],
@@ -188,6 +202,7 @@ export const moreProjects: SmallProject[] = [
   },
   {
     title: 'Ledgerly',
+    theme: { bg: '#cfc3ff', fg: '#1a1138' },
     platform: 'Web',
     summary: 'Invoices and expenses for freelancers, without the spreadsheet.',
     stack: ['React', 'Spring Boot', 'MySQL'],
