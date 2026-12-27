@@ -1,92 +1,195 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import '@fontsource/pinyon-script/latin-400.css';
 import { Container } from '@/components/primitives/Container';
 import { Fly } from '@/components/primitives/Hover';
 import { MaskedWords } from '@/components/primitives/MaskedWords';
-import { certifications } from '@/content/portfolio';
-import { useMotionSafe } from '@/lib/motion';
+import { certifications, type Certificate } from '@/content/portfolio';
+import { ease, useMotionSafe } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 /**
- * Certificates as passes in a phone wallet. Every name, issuer and year is always
- * on show; tapping a pass slides the ones in front of it down to uncover it.
+ * Certificates as a pile of printed sheets. The list names them all; choosing one
+ * draws its sheet out of the pile, lays it on top and stamps the seal.
  */
-const EDGE = 88;
-const FULL = 292;
-const looks = ['bg-ink text-cream', 'bg-ember text-ink', 'bg-[#3a3531] text-cream'];
+const W = 1000;
+const H = 707;
+
+/** Engraved band: interlaced waves along each edge, as on banknotes and diplomas. */
+const band = (() => {
+  const inset = 46;
+  const amp = 15;
+  const side = (len: number, waves: number, at: (t: number, off: number) => string) =>
+    [0, 1, 2, 3, 4, 5]
+      .map((k) => {
+        const steps = waves * 12;
+        return Array.from({ length: steps + 1 }, (_, i) => {
+          const t = i / steps;
+          return `${i ? 'L' : 'M'}${at(inset + t * (len - inset * 2), Math.sin(t * waves * Math.PI * 2 + (k * Math.PI) / 3) * amp)}`;
+        }).join('');
+      })
+      .join('');
+  const f = (n: number) => n.toFixed(1);
+  return (
+    side(W, 26, (t, o) => `${f(t)} ${f(inset + o)}`) +
+    side(W, 26, (t, o) => `${f(t)} ${f(H - inset + o)}`) +
+    side(H, 18, (t, o) => `${f(inset + o)} ${f(t)}`) +
+    side(H, 18, (t, o) => `${f(W - inset + o)} ${f(t)}`)
+  );
+})();
+
+/** Spirograph rosette. */
+const rosette = (r: number, depth: number, petals: number, turns: number) =>
+  Array.from({ length: turns }, (_, k) =>
+    Array.from({ length: 181 }, (_, i) => {
+      const a = (i / 180) * Math.PI * 2;
+      const q = r + depth * Math.cos(petals * a + (k * Math.PI * 2) / turns);
+      return `${i ? 'L' : 'M'}${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a)).toFixed(1)}`;
+    }).join('')
+  ).join('');
+
+const cornerMark = rosette(20, 9, 8, 3);
+const watermark = rosette(150, 70, 12, 6);
+const sealLines = rosette(37, 9, 14, 4);
+const sealEdge =
+  Array.from({ length: 72 }, (_, i) => {
+    const a = (i / 72) * Math.PI * 2;
+    const r = i % 2 ? 66 : 73;
+    return `${i ? 'L' : 'M'}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+  }).join('') + 'Z';
+
+const inks = ['#b83413', '#2c2825', '#7a5320'];
+
+const Sheet = ({ c, tone, front, safe }: { c: Certificate; tone: string; front: boolean; safe: boolean }) =>
+  c.image ? (
+    <img src={c.image} alt="" className="h-full w-full bg-[#fffdf8] object-contain" />
+  ) : (
+    <span className="relative block h-full w-full bg-[#fffdf8] text-center text-ink [container-type:inline-size]">
+      <svg viewBox={`0 0 ${W} ${H}`} fill="none" className="absolute inset-0 h-full w-full" style={{ color: tone }}>
+        <path d={watermark} transform={`translate(${W / 2} ${H / 2})`} stroke="currentColor" strokeWidth="1" opacity="0.13" />
+        <path d={band} stroke="currentColor" strokeWidth="1.3" opacity="0.8" />
+        <rect x="24" y="24" width={W - 48} height={H - 48} stroke="currentColor" strokeWidth="3" />
+        <rect x="70" y="70" width={W - 140} height={H - 140} stroke="currentColor" strokeWidth="1.5" />
+        {[[46, 46], [W - 46, 46], [46, H - 46], [W - 46, H - 46]].map(([x, y]) => (
+          <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+            <rect x="-33" y="-33" width="66" height="66" fill="#fffdf8" stroke="currentColor" strokeWidth="2.5" />
+            <path d={cornerMark} stroke="currentColor" strokeWidth="1.4" />
+          </g>
+        ))}
+        <path d="M150 588h210M640 588h210" stroke="#121212" strokeWidth="1.5" />
+      </svg>
+
+      <span className="absolute inset-x-[11%] top-[14.5%] block text-[4.7cqw] font-semibold leading-none tracking-[-0.03em]">Certificate of Completion</span>
+      <span className="absolute inset-x-[11%] top-[25.5%] block text-[2.1cqw] leading-none">This is to certify that</span>
+      <span className="absolute inset-x-[9%] top-[30.5%] block whitespace-nowrap text-[8.8cqw] leading-[1.25] tracking-normal [font-family:'Pinyon_Script',cursive]" style={{ color: tone }}>
+        Narasimha Odugu
+      </span>
+      <span className="absolute inset-x-[11%] top-[50%] block text-[2.1cqw] leading-none">has successfully completed</span>
+      <span className="absolute inset-x-[11%] top-[55.5%] block text-[3.7cqw] font-semibold leading-tight tracking-[-0.03em]">{c.name}</span>
+      <span className="absolute left-[15%] top-[78%] block w-[21%] text-[2.1cqw] font-medium leading-none">{c.issuer}</span>
+      <span className="absolute left-[15%] top-[84.6%] block w-[21%] text-[1.7cqw] leading-none">Issued by</span>
+      <span className="absolute right-[15%] top-[78%] block w-[21%] text-[2.1cqw] font-medium leading-none">{c.year}</span>
+      <span className="absolute right-[15%] top-[84.6%] block w-[21%] text-[1.7cqw] leading-none">Year</span>
+
+      {/* seal and ribbon; stamped whenever the sheet reaches the top */}
+      <motion.span
+        className="absolute left-1/2 top-[66.5%] -ml-[8.5%] block w-[17%]"
+        initial={false}
+        animate={front ? { scale: safe ? [1.7, 1] : 1, rotate: safe ? [-24, 0] : 0, opacity: safe ? [0, 1] : 1 } : { scale: 1, rotate: 0, opacity: 1 }}
+        transition={safe && front ? { duration: 0.42, delay: 0.62, ease: ease.expo } : { duration: 0 }}
+      >
+        <svg viewBox="-85 -78 170 192" className="block w-full">
+          <path d="M-34 40L-52 108l25-9 17 14 12-62zM34 40l18 68-25-9-17 14-12-62z" fill="#8f2a10" />
+          <path d={sealEdge} fill="#FF5A36" />
+          <circle r="57" fill="none" stroke="#7d220b" strokeWidth="1.8" />
+          <path d={sealLines} fill="none" stroke="#7d220b" strokeWidth="1.2" />
+          <path d="M-14 1l10 10 19-22" fill="none" stroke="#121212" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </motion.span>
+    </span>
+  );
+
+/** How a sheet lies, by how far down the pile it is. */
+const lay = [
+  { rotate: -1.5, x: '0%', y: '3%' },
+  { rotate: 5, x: '3%', y: '-3%' },
+  { rotate: -6.5, x: '-3%', y: '-5%' },
+];
 
 const CertificationsSection = () => {
   const safe = useMotionSafe();
-  const wallet = useRef<HTMLOListElement>(null);
-  const seen = useInView(wallet, { once: true, margin: '0px 0px -25% 0px' });
-  const [open, setOpen] = useState(0);
-  const n = certifications.length;
+  const pile = useRef<HTMLDivElement>(null);
+  const seen = useInView(pile, { once: true, margin: '0px 0px -25% 0px' });
+  const [order, setOrder] = useState(() => certifications.map((_, i) => i));
+  const [moved, setMoved] = useState(false);
+
+  const pick = (i: number) => {
+    if (order[0] === i) return;
+    setMoved(true);
+    setOrder((o) => [i, ...o.filter((k) => k !== i)]);
+  };
 
   return (
-    <section id="certifications" aria-labelledby="certifications-title" className="bg-cream text-ink">
-      <Container className="grid gap-x-12 gap-y-10 pb-[clamp(11rem,8rem+13vw,20rem)] pt-[clamp(4rem,3rem+4vw,8rem)] lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-6">
-          <h2 id="certifications-title" className="text-display">
-            <MaskedWords text="Certifications" />
-          </h2>
-          <p className="mt-4 max-w-[28ch] text-lead text-ink/75 lg:mt-6">Kept in one wallet. Tap a pass to pull it out.</p>
+    <section id="certifications" aria-labelledby="certifications-title" className="overflow-x-clip bg-cream text-ink">
+      <Container className="grid gap-x-16 gap-y-10 pb-[clamp(9rem,6rem+14vw,20rem)] pt-[clamp(4rem,3rem+4vw,8rem)] lg:grid-cols-12 lg:gap-y-6">
+        <h2 id="certifications-title" className="text-display lg:col-span-12">
+          <MaskedWords text="Certifications" />
+        </h2>
+
+        <div className="px-[3%] py-[5%] lg:order-last lg:col-span-7">
+          <div ref={pile} aria-hidden="true" className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
+            {certifications.map((c, i) => {
+              const depth = order.indexOf(i);
+              const rest = lay[Math.min(depth, lay.length - 1)];
+              const pulled = safe && moved && depth === 0;
+              return (
+                <motion.div
+                  key={c.name}
+                  onClick={() => pick(i)}
+                  initial={false}
+                  animate={
+                    safe && !seen
+                      ? { rotate: 0, x: '0%', y: '12%', zIndex: certifications.length - depth }
+                      : { rotate: pulled ? [null, 7, rest.rotate] : rest.rotate, x: pulled ? [null, '46%', rest.x] : rest.x, y: rest.y, zIndex: certifications.length - depth }
+                  }
+                  transition={safe ? { duration: 0.75, ease: ease.inOut, zIndex: { duration: 0, delay: moved ? 0.36 : 0 } } : { duration: 0 }}
+                  className={cn(
+                    'absolute inset-0 overflow-hidden rounded-[3px] shadow-[0_1px_2px_rgb(60_35_15/0.3),0_18px_40px_-16px_rgb(60_35_15/0.45)]',
+                    depth > 0 && 'cursor-pointer'
+                  )}
+                >
+                  <Sheet c={c} tone={inks[i % inks.length]} front={seen && depth === 0} safe={safe} />
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
 
-        <ol ref={wallet} className="relative lg:col-span-6 lg:ml-auto lg:w-full lg:max-w-[35rem]" style={{ height: EDGE * (n - 1) + FULL, clipPath: 'inset(-48px 0 0 0 round 0 0 24px 24px)' }}>
+        <ul className="border-t border-ink/20 lg:col-span-5 lg:self-center">
           {certifications.map((c, i) => {
-            const isOpen = i === open;
-            const y = i * EDGE + (i > open ? FULL - EDGE : 0);
+            const on = order[0] === i;
             return (
-              <motion.li
-                key={c.name}
-                initial={false}
-                animate={{ y: safe && !seen ? 120 + i * 22 : y }}
-                transition={safe ? { type: 'spring', stiffness: 170, damping: 24, delay: seen ? i * 0.03 : 0 } : { duration: 0 }}
-                style={{ height: FULL, zIndex: i }}
-                className={cn('absolute inset-x-0 top-0 overflow-hidden rounded-[24px] shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.35)]', looks[i % looks.length])}
-              >
-                {/* the hero curve, engraved */}
-                <svg aria-hidden="true" viewBox="0 0 560 292" preserveAspectRatio="xMaxYMax slice" fill="none" className="absolute inset-0 h-full w-full opacity-30">
-                  {Array.from({ length: 11 }, (_, k) => (
-                    <motion.path
-                      key={k}
-                      d={`M-20 ${292 + k * 13} C 170 ${286 + k * 13} 260 ${232 + k * 11} 350 ${186 + k * 10} C 440 ${146 + k * 9} 520 ${130 + k * 8} 590 ${122 + k * 8}`}
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      initial={false}
-                      animate={{ pathLength: isOpen || !safe ? 1 : 0 }}
-                      transition={{ duration: safe ? 0.9 : 0, delay: isOpen && safe ? k * 0.025 : 0, ease: [0.16, 1, 0.3, 1] }}
-                    />
-                  ))}
-                </svg>
-                <h3>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpen(i)}
-                    className="group/pass relative flex w-full items-center justify-between gap-5 px-6 text-left md:px-7"
-                    style={{ height: EDGE }}
-                  >
-                    <span className="transition-transform duration-ui ease-out group-hover/pass:-translate-y-0.5">
-                      <span className="block text-h3 font-medium leading-tight tracking-[-0.03em]">{c.name}</span>
-                      <span className="block text-small font-normal tracking-normal opacity-80">{c.issuer}</span>
-                    </span>
-                    <span className="text-h3 font-medium tabular-nums">{c.year}</span>
-                  </button>
-                </h3>
-                <div className={cn('absolute inset-x-6 bottom-5 md:inset-x-7', !isOpen && 'invisible')}>
-                  {c.url && (
-                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="tap hover-host inline-flex items-center gap-2 text-lead font-medium underline underline-offset-[0.35em] [--roll-to:currentColor]">
-                      View certificate
-                      <span className="sr-only"> for {c.name}</span>
-                      <Fly />
-                    </a>
-                  )}
-                </div>
-              </motion.li>
+              <li key={c.name} className="flex items-center justify-between gap-4 border-b border-ink/20">
+                <button type="button" aria-pressed={on} onClick={() => pick(i)} className="min-w-0 flex-1 py-4 text-left">
+                  <span className={cn('flex items-center text-h3 font-medium leading-tight tracking-[-0.03em] transition-opacity duration-ui', !on && 'opacity-70 hover:opacity-100')}>
+                    <span aria-hidden="true" className={cn('h-2.5 shrink-0 rounded-full bg-ember transition-[width,margin] duration-ui ease-out', on ? 'mr-3 w-2.5' : 'w-0')} />
+                    {c.name}
+                  </span>
+                  <span className="mt-1 block text-small text-ink/75">
+                    {c.issuer}, {c.year}
+                  </span>
+                </button>
+                {c.url && (
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="tap hover-host inline-flex shrink-0 items-center gap-1.5 text-small font-medium underline underline-offset-[0.35em]">
+                    View
+                    <span className="sr-only"> the {c.name} certificate</span>
+                    <Fly />
+                  </a>
+                )}
+              </li>
             );
           })}
-        </ol>
+        </ul>
       </Container>
     </section>
   );

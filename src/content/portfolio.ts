@@ -260,7 +260,8 @@ export const timeline: Chapter[] = [
   },
 ];
 
-export type Certificate = { name: string; issuer: string; year: number; url?: string };
+/** Set `image` to a landscape scan of the real certificate and it replaces the drawn sheet. */
+export type Certificate = { name: string; issuer: string; year: number; url?: string; image?: string };
 
 export const certifications: Certificate[] = [
   { name: 'React Native, Advanced', issuer: 'Sample Academy', year: 2025, url: 'https://example.com' },
