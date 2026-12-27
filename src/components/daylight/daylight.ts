@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { animate, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
-import { ease, useMotionSafe } from '@/lib/motion';
+import { useEffect, useRef } from 'react';
+import { useMotionValue, type MotionValue } from 'framer-motion';
 
 /** Daylight, the small app in the first screen. Its one real state is the hour of the day. */
 export const options = {
@@ -12,10 +11,6 @@ export type Key = keyof typeof options;
 export type Look = { [K in Key]: (typeof options)[K][number] };
 export const firstLook: Look = { stars: 160, glow: 'soft', layers: 3 };
 
-/** The hours the code steps through when tapped: sunrise, noon, sunset, night. */
-const stops = [6.3, 12.5, 18.1, 22.5];
-
-const mod = (n: number) => ((n % 24) + 24) % 24;
 export const clock = (h: number) => {
   const m = Math.round(h * 60) % 1440;
   const hh = Math.floor(m / 60);
@@ -23,54 +18,33 @@ export const clock = (h: number) => {
 };
 /** Two lines, said to the visitor at their own hour. */
 export const greeting = (h: number) => (h < 5 || h >= 22 ? 'Still awake?' : `Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}`);
-export const isDay = (h: number) => h >= 5 && h < 19.3;
 
 export type Day = {
   hour: MotionValue<number>;
-  /** Move by some hours, following a finger. */
-  nudge: (by: number) => void;
+  /** Only the timeline calls this. From then on the time is the visitor's to keep. */
   set: (h: number) => void;
-  next: () => void;
 };
 
-/** Starts at first light, then runs forward to the visitor's own time once the app is built. */
-export const useDay = (delay: number): Day => {
-  const safe = useMotionSafe();
-  // Unwrapped, so time always runs forward through midnight.
-  const t = useMotionValue(4.7);
-  const hour = useTransform(t, mod);
-  const run = useRef<AnimationPlaybackControls>();
+const now = () => {
+  const d = new Date();
+  return d.getHours() + d.getMinutes() / 60;
+};
 
-  const to = useCallback(
-    (h: number, duration: number, wait = 0) => {
-      run.current?.stop();
-      const from = t.get();
-      const target = from + mod(h - from);
-      if (!safe) return t.set(target);
-      run.current = animate(t, target, { duration, delay: wait, ease: ease.inOut });
-    },
-    [safe, t]
-  );
+/** The visitor's own time, kept current until they drag the timeline. Nothing else moves it. */
+export const useDay = (): Day => {
+  const hour = useMotionValue(now());
+  const held = useRef(false);
 
   useEffect(() => {
-    const d = new Date();
-    to(d.getHours() + d.getMinutes() / 60, 3, delay);
-    return () => run.current?.stop();
-  }, [delay, to]);
+    const tick = window.setInterval(() => !held.current && hour.set(now()), 10_000);
+    return () => window.clearInterval(tick);
+  }, [hour]);
 
   return {
     hour,
-    nudge: (by) => {
-      run.current?.stop();
-      t.set(t.get() + by);
-    },
     set: (h) => {
-      run.current?.stop();
-      t.set(h);
-    },
-    next: () => {
-      const h = hour.get();
-      to(stops.find((s) => s > h + 0.3) ?? stops[0], 1.8);
+      held.current = true;
+      hour.set(Math.min(23.99, Math.max(0, h)));
     },
   };
 };

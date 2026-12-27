@@ -2,12 +2,12 @@ import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
 import { Phone } from '@/components/devices/Devices';
 import { ease, useMotionSafe } from '@/lib/motion';
-import { clock, greeting, isDay, type Day, type Look } from './daylight';
+import { clock, greeting, type Day, type Look } from './daylight';
 
 /**
- * A sky that follows the hour. Drag anywhere on it to move the sun; the slider
- * does the same for the keyboard. Everything is driven by one motion value, so
- * nothing re-renders while it moves. Units are cqw: the phone's screen is 100 wide.
+ * A sky that follows the hour. It shows the visitor's own time until they drag the
+ * timeline; touching or scrolling past anything else leaves it alone. Everything is
+ * driven by one motion value, so nothing re-renders while it moves. Units are cqw: the phone's screen is 100 wide.
  */
 const HOURS = [0, 4.5, 6, 8, 12.5, 16, 18, 19.2, 20.5, 24];
 const TOP = ['#050914', '#0a1130', '#2a3a78', '#3577c4', '#1f6fd0', '#2f74c8', '#2b2f6e', '#151a45', '#080d24', '#050914'];
@@ -62,11 +62,10 @@ const DaylightApp = ({ look, day, at }: { look: Look; day: Day; at: (line: numbe
   const safe = useMotionSafe();
   const { hour } = day;
   const [hello, setHello] = useState(() => greeting(hour.get()));
-  const [daytime, setDaytime] = useState(() => isDay(hour.get()));
   const [touched, setTouched] = useState(false);
   const [built, setBuilt] = useState(!safe);
   const slider = useRef<HTMLInputElement>(null);
-  const last = useRef<number | null>(null);
+  const drag = useRef<{ x: number; y: number; hour: number; on: boolean } | null>(null);
 
   const top = useTransform(hour, HOURS, TOP);
   const mid = useTransform(hour, HOURS, MID);
@@ -84,7 +83,6 @@ const DaylightApp = ({ look, day, at }: { look: Look; day: Day; at: (line: numbe
 
   useMotionValueEvent(hour, 'change', (h) => {
     setHello(greeting(h));
-    setDaytime(isDay(h));
     if (slider.current) {
       slider.current.value = String(h);
       slider.current.setAttribute('aria-valuetext', clock(h));
@@ -112,7 +110,7 @@ const DaylightApp = ({ look, day, at }: { look: Look; day: Day; at: (line: numbe
             </motion.svg>
           </motion.div>
 
-          <motion.div aria-hidden="true" initial={safe ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={appear(9)} className="absolute inset-0">
+          <motion.div aria-hidden="true" initial={safe ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={appear(6)} className="absolute inset-0">
             <motion.div style={moon} className="absolute left-0 top-0">
               <span className="absolute -left-[26cqw] -top-[26cqw] h-[52cqw] w-[52cqw] rounded-full bg-[radial-gradient(closest-side,rgb(214_224_255/0.28),transparent)]" />
               <span className="absolute -left-[8cqw] -top-[8cqw] h-[16cqw] w-[16cqw] rounded-full bg-[radial-gradient(circle_at_35%_35%,#fdfcff_30%,#c9d2ee)]" />
@@ -132,29 +130,9 @@ const DaylightApp = ({ look, day, at }: { look: Look; day: Day; at: (line: numbe
           <div aria-hidden="true">
             {HILLS.map((_, i) => (
               // The front hill always stands: it carries the slider.
-              <Hill key={i} i={i} hour={hour} shown={i >= HILLS.length - look.layers} delay={safe && !built ? at(10) + i * 0.08 : 0} safe={safe} />
+              <Hill key={i} i={i} hour={hour} shown={i >= HILLS.length - look.layers} delay={safe && !built ? at(7) + i * 0.08 : 0} safe={safe} />
             ))}
           </div>
-
-          {/* the whole sky is the handle */}
-          <div
-            aria-hidden="true"
-            onPointerDown={(e) => {
-              last.current = e.clientX;
-              e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              if (last.current === null) return;
-              const dx = e.clientX - last.current;
-              if (!dx) return;
-              last.current = e.clientX;
-              setTouched(true);
-              day.nudge((dx / e.currentTarget.offsetWidth) * (13.6 / 0.72));
-            }}
-            onPointerUp={() => (last.current = null)}
-            onPointerCancel={() => (last.current = null)}
-            className="absolute inset-x-0 top-0 h-[158cqw] cursor-grab touch-pan-y active:cursor-grabbing"
-          />
 
           <motion.div
             initial={safe ? { opacity: 0, y: '6cqw' } : false}
@@ -184,9 +162,9 @@ const DaylightApp = ({ look, day, at }: { look: Look; day: Day; at: (line: numbe
             </p>
           </motion.div>
 
-          <motion.div initial={safe ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={appear(12)} className="absolute inset-x-[8cqw] top-[162cqw]">
+          <motion.div initial={safe ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={appear(8)} className="absolute inset-x-[8cqw] top-[162cqw]">
             <p aria-hidden="true" className={`text-center text-[max(11px,4.6cqw)] font-medium leading-none transition-opacity duration-reveal ${touched ? 'opacity-0' : 'opacity-90'}`}>
-              {daytime ? 'Drag the sun' : 'Drag the moon'}
+              Drag the timeline
             </p>
             <div className="relative mt-[4cqw] h-[14cqw]">
               <input
@@ -195,13 +173,39 @@ const DaylightApp = ({ look, day, at }: { look: Look; day: Day; at: (line: numbe
                 min={0}
                 max={23.99}
                 step={0.25}
-                defaultValue={5}
+                defaultValue={hour.get()}
+                aria-valuetext={clock(hour.get())}
                 aria-label="Hour of the day"
                 onChange={(e) => {
                   setTouched(true);
                   day.set(Number(e.target.value));
                 }}
-                className="peer absolute -inset-x-[3cqw] inset-y-0 z-10 m-0 w-[calc(100%+6cqw)] cursor-ew-resize touch-pan-y opacity-0"
+                className="peer pointer-events-none absolute inset-0 m-0 w-full opacity-0"
+              />
+              {/* Moves only on a clear sideways drag, so a thumb scrolling the page over it changes nothing. */}
+              <div
+                aria-hidden="true"
+                data-timeline=""
+                onPointerDown={(e) => {
+                  drag.current = { x: e.clientX, y: e.clientY, hour: hour.get(), on: false };
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={(e) => {
+                  const d = drag.current;
+                  if (!d) return;
+                  const dx = e.clientX - d.x;
+                  if (!d.on) {
+                    if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - d.y) * 1.5) return;
+                    d.on = true;
+                    d.x = e.clientX;
+                    setTouched(true);
+                    return;
+                  }
+                  day.set(d.hour + (dx / slider.current!.offsetWidth) * 24);
+                }}
+                onPointerUp={() => (drag.current = null)}
+                onPointerCancel={() => (drag.current = null)}
+                className="absolute -inset-x-[8cqw] -bottom-[5cqw] -top-[9cqw] z-10 cursor-ew-resize touch-pan-y"
               />
               <div aria-hidden="true" className="absolute inset-0 flex items-center justify-between rounded-[2cqw] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ember">
                 {Array.from({ length: 25 }, (_, i) => (

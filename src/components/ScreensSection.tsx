@@ -9,7 +9,7 @@ import { ease, lighting, useMotionSafe } from '@/lib/motion';
 /**
  * One developer, two screens. An editor and a phone rise over the hero on the
  * orange curve. The code types itself, the phone runs it, and either one can be
- * played with: change a value and the app changes, drag the sun and the code does.
+ * played with: change a value and the app changes, drag the timeline and the code does.
  */
 const ARC = 'M-200 200 C 380 200 560 175 700 118 C 860 54 1180 15 1560 -10';
 
@@ -21,7 +21,7 @@ const ScreensSection = () => {
   const codeScale = useTransform(p, [0.25, 0.9], [0.94, 1]);
   const phoneY = useTransform(p, [0.25, 0.9], ['7%', '0%']);
   const [look, setLook] = useState<Look>(firstLook);
-  const day = useDay(typedAt(12));
+  const day = useDay();
   const edit = (k: Key) =>
     setLook((v) => {
       const all = options[k] as readonly (string | number)[];

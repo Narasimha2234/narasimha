@@ -15,11 +15,9 @@ const code: [indent: number, tokens: Token[]][] = [
   [1, [['k', 'return '], ['p', '(']]],
   [2, [['p', '<'], ['t', 'Sky '], ['a', 'hour'], ['p', '={'], ['w', 'hour'], ['p', '} '], ['a', 'stars'], ['p', '={'], { edit: 'stars' }, ['p', '}>']]],
   [3, [['p', '<'], ['t', 'Greeting '], ['a', 'hour'], ['p', '={'], ['w', 'hour'], ['p', '} />']]],
-  [3, [['p', '<'], ['t', 'Sun']]],
-  [4, [['a', 'glow'], ['p', '='], { edit: 'glow', quote: true }]],
-  [4, [['a', 'onDrag'], ['p', '={'], ['w', 'setHour'], ['p', '}']]],
-  [3, [['p', '/>']]],
+  [3, [['p', '<'], ['t', 'Sun '], ['a', 'glow'], ['p', '='], { edit: 'glow', quote: true }, ['p', ' />']]],
   [3, [['p', '<'], ['t', 'Hills '], ['a', 'layers'], ['p', '={'], { edit: 'layers' }, ['p', '} />']]],
+  [3, [['p', '<'], ['t', 'Timeline '], ['a', 'onDrag'], ['p', '={'], ['w', 'setHour'], ['p', '} />']]],
   [2, [['p', '</'], ['t', 'Sky'], ['p', '>']]],
   [1, [['p', ')']]],
   [0, [['p', '}']]],
@@ -37,35 +35,13 @@ const names: Record<Key, string> = { stars: 'Stars', glow: 'Sun glow', layers: '
 const chip =
   "relative rounded-[0.3em] bg-ember/20 px-[0.25em] leading-[1.45] text-cream transition-colors duration-micro after:absolute after:-inset-x-1.5 after:-inset-y-1 hover:bg-ember hover:text-ink active:bg-ember active:text-ink";
 
-/** The live hour: runs as the sun does, scrubs sideways like a number in a design tool, and steps on when tapped. */
-const HourChip = ({ day }: { day: Day }) => {
-  const text = useTransform(day.hour, (h) => h.toFixed(1).padStart(4, ' '));
-  const drag = useRef<{ x: number; moved: boolean } | null>(null);
+/** The hour as it is now. It only reads: the timeline on the phone is what changes it. */
+const LiveHour = ({ day }: { day: Day }) => {
+  const text = useTransform(day.hour, (h) => h.toFixed(1));
   return (
-    <button
-      type="button"
-      aria-label="Hour of the day. Move to the next part of the day"
-      onPointerDown={(e) => {
-        drag.current = { x: e.clientX, moved: false };
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={(e) => {
-        const d = drag.current;
-        if (!d || !e.buttons) return;
-        const dx = e.clientX - d.x;
-        if (!d.moved && Math.abs(dx) < 4) return;
-        d.moved = true;
-        d.x = e.clientX;
-        day.nudge(dx * 0.05);
-      }}
-      onClick={() => {
-        if (!drag.current?.moved) day.next();
-        drag.current = null;
-      }}
-      className={cn(chip, 'cursor-ew-resize touch-pan-y')}
-    >
-      <motion.span className="whitespace-pre">{text}</motion.span>
-    </button>
+    <motion.span aria-hidden="true" className="tabular-nums text-ember">
+      {text}
+    </motion.span>
   );
 };
 
@@ -107,7 +83,7 @@ const DaylightCode = ({ look, day, onEdit, className }: { look: Look; day: Day; 
                     {t[1]}
                   </span>
                 );
-              if ('hour' in t) return <HourChip key={j} day={day} />;
+              if ('hour' in t) return <LiveHour key={j} day={day} />;
               const v = look[t.edit];
               return (
                 <button
@@ -126,7 +102,7 @@ const DaylightCode = ({ look, day, onEdit, className }: { look: Look; day: Day; 
           </motion.div>
         ))}
       </div>
-      <p className="border-t border-cream/10 px-4 py-3 text-small text-cream-soft md:px-6">Drag the sun, or change a highlighted value.</p>
+      <p className="border-t border-cream/10 px-4 py-3 text-small text-cream-soft md:px-6">Drag the timeline, or change a highlighted value.</p>
     </div>
   );
 };
