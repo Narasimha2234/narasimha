@@ -207,49 +207,13 @@ export const about = {
   ],
 };
 
-/** Each tool lists the slugs of the projects that used it; those are the wires on the skills board. */
-export type SkillGroup = { title: string; text: string; tools: [name: string, usedIn: string[]][] };
-
-export const skills: SkillGroup[] = [
-  {
-    title: 'Create',
-    text: 'What people see',
-    tools: [
-      ['React Native', ['vitalo', 'tiffin']],
-      ['React', ['vitalo', 'framewise']],
-      ['TypeScript', ['vitalo', 'tiffin', 'framewise']],
-      ['Expo', ['tiffin']],
-      ['Tailwind CSS', ['framewise']],
-      ['Material UI', ['vitalo']],
-      ['Framer Motion', ['framewise']],
-    ],
-  },
-  {
-    title: 'Integrate',
-    text: 'What powers it',
-    tools: [
-      ['Redux Toolkit', ['vitalo']],
-      ['REST APIs', ['vitalo', 'framewise']],
-      ['Firebase', ['tiffin', 'framewise']],
-      ['Spring Boot', ['vitalo']],
-      ['MySQL', ['vitalo']],
-      ['JWT', ['vitalo']],
-      ['Razorpay', ['tiffin']],
-    ],
-  },
-  {
-    title: 'Ship',
-    text: 'How it lands',
-    tools: [
-      ['GitHub', ['vitalo', 'tiffin', 'framewise']],
-      ['Fastlane', ['tiffin']],
-      ['EAS', ['tiffin']],
-      ['TestFlight', ['vitalo', 'tiffin']],
-      ['App Store', ['vitalo', 'tiffin']],
-      ['Google Play', ['vitalo', 'tiffin']],
-      ['Vercel', ['framewise']],
-    ],
-  },
+/** Every skill, top layer to bottom. The section draws one plate per group and expects these five. */
+export const skills: { title: string; tools: string[] }[] = [
+  { title: 'Design', tools: ['Figma', 'Tailwind CSS', 'Material UI', 'Shadcn/UI', 'Framer Motion'] },
+  { title: 'Apps', tools: ['React Native', 'Expo', 'React', 'TypeScript', 'JavaScript', 'HTML', 'CSS'] },
+  { title: 'Connections', tools: ['REST APIs', 'Axios', 'Redux Toolkit', 'Formik', 'Yup', 'JWT', 'Razorpay'] },
+  { title: 'Backend', tools: ['Java', 'Spring Boot', 'Hibernate', 'JDBC', 'MySQL', 'Firebase'] },
+  { title: 'Release', tools: ['Git', 'GitHub', 'Fastlane', 'EAS', 'TestFlight', 'App Store', 'Google Play', 'Vercel'] },
 ];
 
 /** Newest first. */

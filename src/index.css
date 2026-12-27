@@ -338,6 +338,12 @@
     .phones-stage { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent 97%); }
   }
 
+  /* Skills on small screens: the stack stays in view while its layers scroll past */
+  .stack-stage { position: relative; }
+  @media (max-width: 1023px) and (min-height: 560px) {
+    .stack-stage { position: sticky; top: 0; }
+  }
+
   /* Smaller builds: a letterbox of the screenshot that opens on hover */
   @media (hover: hover) and (min-width: 768px) {
     .build-shot { clip-path: inset(26% 0 26% 34% round 6px); transition: clip-path 800ms var(--ease-expo); }
