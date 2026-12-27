@@ -216,13 +216,23 @@ export const skills: { title: string; tools: string[] }[] = [
   { title: 'Release', tools: ['Git', 'GitHub', 'Fastlane', 'EAS', 'TestFlight', 'App Store', 'Google Play', 'Vercel'] },
 ];
 
-/** Newest first. */
-export const experience = [
+/** Newest first. Work and education share one timeline; `from` drives the big rolling year. */
+export type Chapter = {
+  kind: 'Work' | 'Education';
+  from: number;
+  /** Leave out for the current role. */
+  to?: number;
+  title: string;
+  place: string;
+  points: string[];
+};
+
+export const timeline: Chapter[] = [
   {
-    period: '2024 to now',
+    kind: 'Work',
+    from: 2024,
     title: 'Associate Software Engineer',
-    company: 'Northwind Labs',
-    place: 'Hyderabad',
+    place: 'Northwind Labs, Hyderabad',
     points: [
       'Lead the React Native app, from first prototype to both app stores.',
       'Cut the web dashboard’s load time by 40% by splitting code and caching requests.',
@@ -230,26 +240,43 @@ export const experience = [
     ],
   },
   {
-    period: '2023 to 2024',
+    kind: 'Work',
+    from: 2023,
+    to: 2024,
     title: 'Frontend Developer Intern',
-    company: 'Bluebird Studio',
-    place: 'Hyderabad',
+    place: 'Bluebird Studio, Hyderabad',
     points: [
       'Shipped an animated landing page that raised sign-ups by 18%.',
       'Built form flows with validation, error handling and saved progress.',
     ],
   },
+  {
+    kind: 'Education',
+    from: 2020,
+    to: 2023,
+    title: 'Bachelor of Technology',
+    place: 'Sample College of Engineering',
+    points: ['Electrical and Electronics Engineering.', 'Where I wrote my first program, and kept going.'],
+  },
 ];
 
-export const education = {
-  degree: 'Bachelor of Technology',
-  field: 'Electrical and Electronics Engineering',
-  school: 'Sample College of Engineering',
-  period: '2020 to 2023',
+export type Certificate = { name: string; issuer: string; year: number; url?: string };
+
+export const certifications: Certificate[] = [
+  { name: 'React Native, Advanced', issuer: 'Sample Academy', year: 2025, url: 'https://example.com' },
+  { name: 'Java Full Stack', issuer: 'Sample Institute', year: 2024, url: 'https://example.com' },
+  { name: 'Web Development', issuer: 'Sample Academy', year: 2023, url: 'https://example.com' },
+];
+
+/** Real contact details. */
+export const contact = {
+  email: 'narasimhaodugu082@gmail.com',
+  formId: 'mzzvvlgv',
+  topics: ['a mobile app', 'a website', 'a job', 'something else'],
+  links: [
+    { label: '+91 96661 64055', href: 'tel:+919666164055' },
+    { label: 'WhatsApp', href: 'https://wa.me/919666164055' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/narasimha082/' },
+    { label: 'GitHub', href: 'https://github.com/Narasimha2234' },
+  ],
 };
-
-export const certifications = [
-  { name: 'Java Full Stack', issuer: 'Sample Institute' },
-  { name: 'Web Development', issuer: 'Sample Academy' },
-  { name: 'React Native, Advanced', issuer: 'Sample Academy' },
-];

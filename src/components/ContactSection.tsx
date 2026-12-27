@@ -1,201 +1,169 @@
 import { useEffect, useRef, useState } from 'react';
-import { Send } from 'lucide-react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { useForm, ValidationError } from '@formspree/react';
-import { useToast } from '@/hooks/use-toast';
+import { Send } from 'lucide-react';
 import { Container } from '@/components/primitives/Container';
-import { useMotionSafe } from '@/lib/motion';
 import { Fly, Roll } from '@/components/primitives/Hover';
-
-const contactInfo = [
-  { label: 'Email', value: 'narasimhaodugu082@gmail.com', href: 'mailto:narasimhaodugu082@gmail.com' },
-  { label: 'Phone', value: '+91 96661 64055', href: 'tel:+919666164055' },
-  { label: 'Location', value: 'Hyderabad, India' },
-];
-
-const socialLinks = [
-  { label: 'GitHub', href: 'https://github.com/Narasimha2234' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/narasimha082/' },
-  { label: 'WhatsApp', href: 'https://wa.me/919666164055' },
-];
-
-const field =
-  'peer block w-full border-0 border-b border-cream/35 bg-transparent px-0 py-2 text-base text-foreground transition-colors duration-ui focus:border-transparent focus:outline-none focus:ring-0';
-const focusLine =
-  'pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-ember transition-transform duration-reveal ease-expo peer-focus:scale-x-100 motion-reduce:transition-none';
-const label = 'mb-0.5 block text-small text-cream-soft';
-const err = 'mt-1 block text-small text-ember';
+import { contact } from '@/content/portfolio';
+import { rise, useMotionSafe } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 /**
- * The orange eclipse: one large dark disc with a fine ember rim, rising behind the
- * content as the section scrolls into view. Same rim language as the Hero eclipse;
- * it only transforms and fades, never takes input, and sits behind everything.
+ * The closing half of the About section: there I introduce myself in a sentence,
+ * here the visitor completes one. The blanks grow with what is typed.
  */
-const Eclipse = ({ safe, target }: { safe: boolean; target: React.RefObject<HTMLElement> }) => {
-  const { scrollYProgress } = useScroll({ target, offset: ['start end', 'end end'] });
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4, restDelta: 0.0005 });
-  const y = useTransform(p, [0, 1], ['34%', '0%']);
-  const glow = useTransform(p, [0, 0.6, 1], [0.25, 0.8, 1]);
-  return (
-    <motion.div
-      aria-hidden="true"
-      className="pointer-events-none absolute left-[18%] top-[6%] aspect-square w-[max(110vw,900px)] rounded-full"
-      style={
-        safe
-          ? { y }
-          : undefined
-      }
-    >
-      <motion.div
-        className="absolute inset-0 rounded-full"
-        style={{
-          opacity: safe ? glow : 1,
-          background:
-            'radial-gradient(60% 60% at 50% 0%, hsl(var(--ember) / 0.14), transparent 70%), hsl(var(--ink-raised) / 0.7)',
-          boxShadow: 'inset 0 2px 0 hsl(var(--ember)), inset 0 40px 80px -40px hsl(var(--ember) / 0.45), 0 -20px 80px -30px hsl(var(--ember) / 0.35)',
-          WebkitMaskImage: 'linear-gradient(100deg, transparent 0%, #000 34%, #000 100%)',
-          maskImage: 'linear-gradient(100deg, transparent 0%, #000 34%, #000 100%)',
-        }}
-      />
-    </motion.div>
-  );
-};
+const blank =
+  'min-w-0 rounded-none border-0 border-b-[0.07em] border-ink/45 bg-transparent p-0 font-[inherit] leading-[inherit] tracking-[inherit] text-ink outline-none transition-colors duration-ui placeholder:text-ink/80 hover:border-ink focus:border-ink focus:bg-ink/10 focus-visible:!outline-none';
+
+const Blank = ({ label, value, className, ...props }: { label: string; value: string } & React.InputHTMLAttributes<HTMLInputElement>) => (
+  <span className="inline-flex max-w-full items-baseline">
+    <label className="inline-grid min-w-0">
+      <span className="sr-only">{label}</span>
+      <span aria-hidden="true" className="invisible min-w-0 overflow-hidden whitespace-pre pr-[0.12em] [grid-area:1/1]">
+        {value || props.placeholder}
+      </span>
+      <input value={value} size={1} required className={cn(blank, 'w-full [grid-area:1/1]', className)} {...props} />
+    </label>
+    .
+  </span>
+);
+
+const empty = { name: '', email: '', message: '', subject: contact.topics[0] };
 
 const ContactSection = () => {
   const safe = useMotionSafe();
-  const [state, handleSubmit] = useForm('mzzvvlgv');
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-  const { toast } = useToast();
   const ref = useRef<HTMLElement>(null);
+  const done = useRef<HTMLDivElement>(null);
+  const [state, submit, reset] = useForm(contact.formId);
+  const [form, setForm] = useState(empty);
+  const [copied, setCopied] = useState(false);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 25%'] });
+  const lift = useTransform(scrollYProgress, [0, 1], ['55%', '0%']);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const set = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   useEffect(() => {
-    if (state.succeeded) {
-      toast({
-        title: 'Message sent successfully!',
-        description: "Thank you for reaching out. I'll get back to you soon.",
-      });
-      setFormData({ name: '', email: '', subject: '', message: '' });
+    if (state.succeeded) done.current?.focus();
+  }, [state.succeeded]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2200);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      setCopied(true);
+    } catch {
+      window.location.href = `mailto:${contact.email}`;
     }
-  }, [state.succeeded, toast]);
+  };
+
+  const sentence = 'text-[clamp(1.75rem,1.1rem+2.7vw,3.75rem)] font-semibold leading-[1.32] tracking-[-0.045em]';
 
   return (
-    <section
-      ref={ref}
-      id="contact"
-      aria-labelledby="contact-title"
-      className="relative overflow-hidden border-t border-line bg-ink py-[clamp(4rem,3rem+4vw,7rem)]"
-    >
-      <Eclipse safe={safe} target={ref} />
+    <section ref={ref} id="contact" aria-labelledby="contact-title" className="on-ember relative z-10 bg-ember text-ink">
+      <svg aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" className="absolute inset-x-0 bottom-[calc(100%-1px)] h-[clamp(4rem,14vw,14rem)] w-full">
+        <path d="M0 200 C 400 196 600 160 780 100 C 960 44 1200 12 1440 0 V 201 H 0 Z" fill="hsl(var(--ember))" />
+      </svg>
 
-      <Container className="relative">
-        <div className="grid gap-x-[clamp(2rem,6vw,7rem)] gap-y-12 md:grid-cols-12 md:items-start">
-          <div className="md:col-span-5">
-            <h2
-              id="contact-title"
-              className="text-[clamp(3.25rem,2rem+5vw,7rem)] font-semibold leading-[0.95] tracking-[-0.055em]"
-            >
-              Let’s talk
-            </h2>
-            <p className="mt-5 max-w-[34ch] text-cream-soft">
-              Have a project in mind or want to discuss an opportunity? I'd love to hear from you.
-            </p>
+      <Container className="pb-[clamp(2.5rem,2rem+2vw,4.5rem)] pt-4 [container-type:inline-size]">
+        <h2 id="contact-title" className="overflow-hidden pb-[0.16em] text-[min(22cqi,44svh)] font-semibold leading-[0.9] tracking-[-0.065em]">
+          <motion.span style={safe ? { y: lift } : undefined} className="-ml-[0.03em] block">
+            Let’s talk
+          </motion.span>
+        </h2>
 
-            <dl className="mt-8 divide-y divide-line border-y border-line">
-              {contactInfo.map((c) => (
-                <div key={c.label} className="flex items-baseline justify-between gap-6 py-3">
-                  <dt className="text-small text-cream-muted">{c.label}</dt>
-                  <dd className="text-right">
-                    {c.href ? (
-                      <a
-                        href={c.href}
-                        className="tap hover-host inline-flex items-center transition-colors duration-ui hover:text-foreground"
+        <div className="mt-[clamp(1.5rem,1rem+3vw,4rem)]">
+          {state.succeeded ? (
+            <motion.div ref={done} tabIndex={-1} role="status" initial={safe ? 'hidden' : false} animate="show" variants={rise} className="outline-none">
+              <p className={cn(sentence, 'max-w-[22em]')}>
+                Thanks, {form.name.trim() || 'friend'}. Your message is on its way, and I’ll reply to {form.email}.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(empty);
+                  reset();
+                }}
+                className="tap mt-6 text-lead font-medium underline underline-offset-[0.35em]"
+              >
+                Write another
+              </button>
+            </motion.div>
+          ) : (
+            <form onSubmit={submit}>
+              <div className={cn(sentence, 'max-w-[25em]')}>
+                Hi Narasimha, I’m <Blank label="Your name" name="name" placeholder="your name" autoComplete="name" value={form.name} onChange={set} /> I’d like to talk about{' '}
+                <span role="radiogroup" aria-label="Topic" className="inline">
+                  {contact.topics.map((t) => (
+                    <label key={t} className="relative mr-[0.22em] inline-flex cursor-pointer align-[0.08em]">
+                      <input type="radio" name="subject" value={t} checked={form.subject === t} onChange={set} className="peer absolute inset-0 cursor-pointer opacity-0" />
+                      <span
+                        className="whitespace-nowrap rounded-full border-[0.05em] border-ink/45 px-[0.6em] py-[0.28em] text-[0.62em] font-medium leading-none tracking-[-0.03em] transition-[color,background-color,border-color,transform] duration-ui hover:border-ink peer-active:scale-[0.92] peer-checked:border-ink peer-checked:bg-ink peer-checked:text-cream peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ink"
                       >
-                        <span className="ul-draw">
-                          <Roll>{c.value}</Roll>
-                        </span>
-                      </a>
-                    ) : (
-                      c.value
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+                        {t}
+                      </span>
+                    </label>
+                  ))}
+                </span>
+                and you can reach me at{' '}
+                <Blank label="Your email" name="email" type="email" placeholder="your email" autoComplete="email" value={form.email} onChange={set} />
+              </div>
 
-            <ul className="mt-5 flex flex-wrap gap-x-6">
-              {socialLinks.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="tap hover-host inline-flex items-center gap-1.5 text-small text-cream-soft transition-colors duration-ui hover:text-foreground"
-                  >
-                    <span className="ul-draw">
-                      <Roll>{s.label}</Roll>
-                    </span>
-                    <Fly className="h-3.5 w-3.5" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+              <label className="mt-[clamp(1.25rem,0.75rem+1.5vw,2.25rem)] grid max-w-[46rem] text-[clamp(1.125rem,1rem+0.7vw,1.625rem)] leading-[1.45] tracking-[-0.02em]">
+                <span className="sr-only">Your message</span>
+                <span aria-hidden="true" className="invisible min-h-[2.9em] whitespace-pre-wrap break-words pb-2 [grid-area:1/1]">
+                  {form.message}{' '}
+                </span>
+                <textarea name="message" required rows={1} value={form.message} onChange={set} placeholder="Tell me a little more about it" className={cn(blank, 'h-full w-full resize-none overflow-hidden !border-b-2 pb-2 [grid-area:1/1]')} />
+              </label>
 
-          <div className="md:col-span-6 md:col-start-7">
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-5 rounded-2xl border border-line bg-ink-raised/70 p-[clamp(1.25rem,0.75rem+2vw,2rem)]"
-            >
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="name" className={label}>Full name</label>
-                  <div className="relative"><input id="name" name="name" value={formData.name} onChange={handleInputChange} required autoComplete="name" className={field} /><span aria-hidden="true" className={focusLine} /></div>
-                  <ValidationError prefix="Name" field="name" errors={state.errors} className={err} />
-                </div>
-                <div>
-                  <label htmlFor="email" className={label}>Email address</label>
-                  <div className="relative"><input id="email" name="email" type="email" value={formData.email} onChange={handleInputChange} required autoComplete="email" className={field} /><span aria-hidden="true" className={focusLine} /></div>
-                  <ValidationError prefix="Email" field="email" errors={state.errors} className={err} />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="subject" className={label}>Subject</label>
-                <div className="relative"><input id="subject" name="subject" value={formData.subject} onChange={handleInputChange} required className={field} /><span aria-hidden="true" className={focusLine} /></div>
-              </div>
-              <div>
-                <label htmlFor="message" className={label}>Message</label>
-                <div className="relative"><textarea id="message" name="message" value={formData.message} onChange={handleInputChange} required rows={3} className={`${field} resize-none`} /><span aria-hidden="true" className={focusLine} /></div>
-                <ValidationError prefix="Message" field="message" errors={state.errors} className={err} />
-              </div>
-              <div role="alert">
-                {state.errors && !state.submitting && (
-                  <p className="text-small text-ember">
-                    Your message wasn't sent. Please try again, or email me at{' '}
-                    <a href={contactInfo[0].href} className="underline underline-offset-4">
-                      {contactInfo[0].value}
-                    </a>
-                    .
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center justify-end gap-4 pt-1 lg:justify-between">
-                <p className="hidden text-small text-cream-muted lg:block">Open to new opportunities and freelance projects.</p>
+              <div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
                 <button
                   type="submit"
                   disabled={state.submitting}
-                  className="tap pill hover-host inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full bg-primary px-6 text-small font-medium text-primary-foreground transition-transform duration-ui active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 max-sm:w-full max-sm:justify-center"
+                  className="hover-host group inline-flex h-16 shrink-0 items-center justify-center gap-3 rounded-full bg-ink px-9 text-lead font-medium text-cream transition-transform duration-ui [--roll-to:hsl(var(--ember-hover))] active:scale-[0.97] disabled:opacity-60"
                 >
-                  <Roll>{state.submitting ? 'Sending…' : 'Send message'}</Roll>
-                  <Fly icon={Send} />
+                  <Roll>{state.submitting ? 'Sending…' : 'Send it'}</Roll>
+                  <Fly icon={Send} className="h-5 w-5" />
                 </button>
+                <div role="alert" className="text-lead">
+                  {state.errors && !state.submitting && (
+                    <>
+                      <p className="font-medium">That didn’t send. Please try again, or email me directly.</p>
+                      <ValidationError field="email" prefix="Email" errors={state.errors} />
+                    </>
+                  )}
+                </div>
               </div>
             </form>
-          </div>
+          )}
+        </div>
+
+        <div className="mt-[clamp(3rem,2rem+5vw,7rem)] flex flex-col gap-x-12 gap-y-3 border-t-2 border-ink/25 pt-6 lg:flex-row lg:items-center lg:justify-between">
+          <button type="button" onClick={copy} className="tap flex flex-wrap items-center gap-x-3 gap-y-1 text-left text-[clamp(1.1875rem,0.8rem+1.6vw,2rem)] font-medium tracking-[-0.035em]">
+            {contact.email}
+            <span aria-live="polite" className="rounded-full border-2 border-ink/45 px-3 py-1 text-small font-medium leading-none tracking-normal">
+              {copied ? 'Copied' : 'Copy'}
+            </span>
+          </button>
+          <ul className="flex flex-wrap gap-x-7">
+            {contact.links.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="tap hover-host inline-flex items-center gap-1.5 text-lead font-medium [--roll-to:hsl(var(--ink))]"
+                >
+                  <Roll>{l.label}</Roll>
+                  {l.href.startsWith('http') && <Fly />}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </Container>
     </section>

@@ -340,6 +340,14 @@
 
   /* Skills on small screens: the stack stays in view while its layers scroll past */
   .stack-stage { position: relative; }
+
+  /* The rolling year on small screens keeps its place above the chapters */
+  .year-reel { mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+
+  /* On the orange section, focus and selection switch to ink */
+  .on-ember :focus-visible { outline-color: hsl(var(--ink)); }
+  .on-ember ::selection { background: hsl(var(--ink)); color: hsl(var(--cream)); }
+
   @media (max-width: 1023px) and (min-height: 560px) {
     .stack-stage { position: sticky; top: 0; }
   }

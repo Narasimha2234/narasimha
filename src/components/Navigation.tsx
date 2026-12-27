@@ -7,6 +7,7 @@ import { Container } from '@/components/primitives/Container';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useLocation } from 'react-router-dom';
 import { useSectionGo } from '@/components/transition/PageTransition';
+import { contact } from '@/content/portfolio';
 import resumePdf from '@/assets/narasimha.pdf';
 
 const links = [
@@ -17,7 +18,7 @@ const links = [
 ];
 
 /** Every section in page order, and the nav item it lights up. */
-const owners: Record<string, string> = { about: 'about', work: 'work', skills: 'work', experience: 'experience', contact: 'contact' };
+const owners: Record<string, string> = { about: 'about', work: 'work', skills: 'work', experience: 'experience', certifications: 'experience', contact: 'contact' };
 
 const logo = `${import.meta.env.BASE_URL}logo.png`;
 
@@ -196,7 +197,7 @@ const Navigation = () => {
           </ul>
         </nav>
         <div className="flex items-center justify-between gap-4 px-[var(--gutter)] pb-10">
-          <a href="mailto:narasimhaodugu082@gmail.com" className="tap inline-flex items-center text-cream-soft">
+          <a href={`mailto:${contact.email}`} className="tap inline-flex items-center text-cream-soft">
             Email me
           </a>
           <a
