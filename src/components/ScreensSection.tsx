@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Container } from '@/components/primitives/Container';
-import HelloApp from '@/components/hello/HelloApp';
-import HelloCode, { typedAt } from '@/components/hello/HelloCode';
-import { options, start, type Hello, type Key } from '@/components/hello/hello';
+import DaylightApp from '@/components/daylight/DaylightApp';
+import DaylightCode, { typedAt } from '@/components/daylight/DaylightCode';
+import { firstLook, options, useDay, type Key, type Look } from '@/components/daylight/daylight';
 import { ease, lighting, useMotionSafe } from '@/lib/motion';
 
 /**
  * One developer, two screens. An editor and a phone rise over the hero on the
  * orange curve. The code types itself, the phone runs it, and either one can be
- * played with: change a value and the app changes, press the app and the code does.
+ * played with: change a value and the app changes, drag the sun and the code does.
  */
 const ARC = 'M-200 200 C 380 200 560 175 700 118 C 860 54 1180 15 1560 -10';
 
@@ -20,9 +20,10 @@ const ScreensSection = () => {
   // They start close together and settle apart as the page scrolls.
   const codeScale = useTransform(p, [0.25, 0.9], [0.94, 1]);
   const phoneY = useTransform(p, [0.25, 0.9], ['7%', '0%']);
-  const [value, setValue] = useState<Hello>(start);
+  const [look, setLook] = useState<Look>(firstLook);
+  const day = useDay(typedAt(12));
   const edit = (k: Key) =>
-    setValue((v) => {
+    setLook((v) => {
       const all = options[k] as readonly (string | number)[];
       return { ...v, [k]: all[(all.indexOf(v[k]) + 1) % all.length] };
     });
@@ -34,7 +35,7 @@ const ScreensSection = () => {
   });
 
   return (
-    <div className="relative z-10 -mt-[30svh] pb-[clamp(6rem,13vw,13rem)] md:-mt-[37svh]">
+    <div className="relative z-10 -mt-[30svh] overflow-x-clip pb-[clamp(6rem,13vw,13rem)] md:-mt-[37svh]">
       {/* curve and the surface below it */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-[-7svh]">
         <svg viewBox="0 0 1440 200" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[24svh] w-full overflow-visible">
@@ -57,12 +58,12 @@ const ScreensSection = () => {
         <div ref={ref} className="mx-auto flex max-w-[74rem] flex-col items-center pt-2 md:flex-row-reverse md:items-start md:justify-center">
           <motion.div {...enter(0.55)} className="w-[60%] max-w-[16rem] shrink-0 md:z-10 md:-ml-[5%] md:mt-[3%] md:w-[27%] md:max-w-none">
             <motion.div style={safe ? { y: phoneY } : undefined}>
-              <HelloApp value={value} onHi={() => setValue((v) => ({ ...v, hi: v.hi + 1 }))} at={typedAt} />
+              <DaylightApp look={look} day={day} at={typedAt} />
             </motion.div>
           </motion.div>
-          <motion.div {...enter(0.7)} className="relative z-10 -mt-[16%] w-full md:z-0 md:mt-0 md:w-[78%]">
+          <motion.div {...enter(0.7)} className="relative z-10 -mt-[13%] w-full md:z-0 md:mt-0 md:w-[78%]">
             <motion.div style={safe ? { scale: codeScale } : undefined} className="origin-top md:origin-top-left">
-              <HelloCode value={value} onEdit={edit} />
+              <DaylightCode look={look} day={day} onEdit={edit} />
             </motion.div>
           </motion.div>
         </div>
